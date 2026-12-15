@@ -1,0 +1,104 @@
+.todo-tabs{margin-bottom:16px}
+.todo-task-link{width:100%;font:inherit;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit}
+.todo-task-link:hover{background:var(--org-card)}
+.todo-task-link .row-main{flex:1}
+.personal-card-reminder>a,.personal-card-reminder>.todo-task-link{flex:1;min-width:0;border:0}
+.personal-card-reminder>button:last-child{flex:none}
+.personal-reminder-body{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--org-primary);margin-top:5px}
+.task-card-conversation{min-width:0}
+.task-card-conversation .task-upload-button{display:inline-flex;align-items:center;gap:4px}
+.task-card-conversation .task-upload-button:disabled{opacity:.45}
+.task-message-stream{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0;max-height:min(300px,calc(var(--viewport-height) * 0.33));overflow:auto;scrollbar-width:thin}
+.task-message-stream>p{margin:0;font-size:13px}
+.task-message{max-width:86%}
+.task-message.mine{align-self:flex-end;text-align:right}
+.task-message small,.task-card-reminder-row small{color:var(--org-text);font-size:12px}
+.task-message p{margin:3px 0 0;padding:5px 9px;border-radius:7px 7px 7px 2px;background:var(--org-card);color:var(--org-cardText);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.task-message.mine p{background:var(--task-tint,var(--org-card));color:var(--task-body,var(--org-cardText));border-radius:7px 7px 2px 7px}
+.task-message p .detected-url{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.task-message-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.task-message-composer textarea,.task-reminder-composer textarea{resize:vertical;width:100%;min-height:42px;padding:6px 8px;color:var(--org-text);background:transparent;border:1px solid var(--org-border);border-radius:5px;box-shadow:none;font-size:14px}
+.task-dialog .task-reminder-composer{display:grid;gap:9px}
+.task-reminder-composer .task-assignees{margin-left:0;max-width:100%;align-items:center}
+.task-reminder-composer label{display:grid;gap:4px}
+.task-reminder-composer>button{justify-self:end}
+.task-reminder-history{display:grid;gap:12px;margin:16px 0 0 6px}
+.task-card-reminder-row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:start;gap:10px}
+.task-card-reminder-row>.task-timeline-dot{width:9px;height:9px;margin-top:5px}
+.task-card-reminder-row>div{min-width:0}
+.task-card-reminder-row strong{display:inline;margin-right:8px;font-size:13px}
+.task-card-reminder-row p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.reminder-settings{display:grid;gap:18px;max-width:880px}
+.reminder-settings h2{font-size:18px;margin:0 0 12px}
+.reminder-settings .panel-head h2{margin:0}
+.reminder-rule{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--org-border)}
+.reminder-rule:last-child{border-bottom:0}
+.reminder-rule small{display:block;margin-top:4px;color:var(--org-muted)}
+.reminder-rule input[role=switch]{appearance:none;position:relative;width:35px;height:20px;border:1px solid var(--org-border);border-radius:12px;background:var(--org-field);cursor:pointer;flex:none}
+.reminder-rule input[role=switch]:checked{border-color:var(--org-info);background:var(--org-info)}
+.reminder-rule input[role=switch]::before{position:absolute;content:"";width:14px;height:14px;top:2px;left:2px;border-radius:50%;background:var(--org-field)}
+.reminder-rule input[role=switch]:checked::before{left:17px}
+.reminder-rule input[role=switch]:focus-visible{outline:2px solid var(--org-focus);outline-offset:3px}
+.reminder-rule input[role=switch]:disabled{opacity:.65;cursor:wait}
+.reminder-wechat-config{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:14px 0 22px}
+.reminder-wechat-config code{overflow-wrap:anywhere;user-select:all}
+.reminder-delivery-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.reminder-delivery-table th,.reminder-delivery-table td{padding:9px 8px;border-bottom:1px solid var(--org-border)}
+.reminder-delivery-table th{color:var(--org-muted);font-weight:500}
+.reminder-delivery-table small{color:var(--org-muted);margin-left:6px}
+.wechat-delivery-state.is-delivered{color:var(--org-success)}
+.wechat-delivery-state.is-failed,.wechat-delivery-state.is-uncertain{color:var(--org-danger)}
+.home-notification-guide{margin-top:18px}
+.home-notification-guide>.panel-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:0}
+.home-notification-guide h3{display:flex;align-items:center;gap:7px;margin:0}
+.home-notification-guide p{margin:4px 0 0}
+.home-notification-guide button[aria-expanded=true]>svg{transform:rotate(180deg)}
+.home-receiver-settings:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:15px}
+.home-receiver-settings .wechat-account-panel{max-width:none;min-width:0}
+.wechat-account-panel{max-width:560px}
+.wechat-binding-row,.wechat-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wechat-binding-row{justify-content:space-between;gap:16px}
+.wechat-account-panel p{margin:4px 0}
+.wechat-pairing{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:16px;margin-top:12px}
+.wechat-pairing img{object-fit:contain;border:1px solid var(--org-border);border-radius:8px}
+.wechat-code-form{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:8px 0}
+.wechat-code-form label{display:grid;gap:4px}
+.wechat-code-form input{width:110px}
+.wechat-code-form .notification-destination{width:min(260px,100%)}
+@media(max-width:420px){.wechat-pairing{grid-template-columns:minmax(0,1fr)}}
+
+
+.binding-guide{margin:auto;width:min(410px,calc(100vw - 30px));max-height:calc(var(--viewport-height) * 0.9);overflow:auto;overflow-wrap:anywhere;border-radius:18px;border:1px solid var(--org-border);padding:22px;background:var(--org-card);color:var(--org-text);box-shadow:0 18px 58px #0003}
+.binding-guide::backdrop{background:#0d1d345c}
+.binding-guide[open],.binding-step,.binding-fields,.binding-fields label{display:grid;gap:14px}
+.binding-guide header{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500}
+.binding-progress{height:5px;overflow:hidden;border-radius:6px;background:var(--org-border)}
+.binding-progress i{display:block;height:100%;transform-origin:left;background:var(--org-primary)}
+.binding-step>*{min-width:0}
+.binding-guide h3{margin:0;outline:none;font-size:20px}
+
+.binding-guide p.binding-instruction{font-size:15px;line-height:1.7;margin:0;color:var(--org-text)}
+.binding-picture{display:grid;place-items:center;padding:16px;background:var(--org-subtle);border-radius:12px}
+.binding-picture>div{display:flex;align-items:center;padding:12px 16px;gap:14px;background:var(--org-card);border:1px solid var(--org-border);border-radius:10px;min-width:min(100%,240px);font-size:14px}
+.binding-picture b{display:block;font-size:16px}
+.binding-picture svg{color:var(--org-primary);flex:none}
+.binding-picture>div,.binding-picture span{max-width:100%;overflow-wrap:anywhere}
+.binding-picture span{min-width:0}
+.binding-guide p.binding-provider{font-size:14px;line-height:1.6;color:var(--org-text);margin:0}
+.binding-picture svg:last-child{margin-left:auto}
+.wechat-actions>svg{max-width:100%;flex-basis:100%}
+.binding-guide .wechat-actions{justify-content:center}
+.binding-guide .binding-fields{margin:0}
+.binding-fields label{gap:6px}
+.binding-fields input,.binding-guide input{min-width:0;width:100%}
+.binding-fields input[inputmode=numeric]{letter-spacing:.4em;font-size:20px;text-align:center}
+.binding-guide img{justify-self:center;max-width:100%;border-radius:10px}
+.binding-guide>*{min-width:0}
+
+.notification-row{position:relative;isolation:isolate;padding-inline:12px;border-radius:var(--design-controlRadius)}
+.notification-row .notification-open{position:absolute;inset:0;display:block;width:100%;background:transparent;border:none;border-radius:inherit;z-index:1;cursor:pointer}
+.notification-row .notification-open:focus-visible{outline:2px solid var(--org-focus);outline-offset:-2px}
+.notification-row .notification-handle{position:relative;z-index:2}
+.notification-row:has(.notification-open:is(:hover,:focus-visible)){background:var(--org-hover)}
+.notification-row.is-read{opacity:1}
+.notification-row.is-read strong{font-weight:500}

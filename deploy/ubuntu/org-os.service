@@ -1,0 +1,27 @@
+[Unit]
+Description=Org OS deployment platform and organizations
+After=network.target
+
+[Service]
+Type=exec
+User=orgos
+Group=orgos
+WorkingDirectory=/opt/org-os
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=DEPLOYMENT_STATE_DIR=/var/lib/org-os
+EnvironmentFile=-/etc/org-os-update.env
+ExecStart=/opt/org-os/scripts/start-ubuntu.sh
+StateDirectory=org-os
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=35s
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

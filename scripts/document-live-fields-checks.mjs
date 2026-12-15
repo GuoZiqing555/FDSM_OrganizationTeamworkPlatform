@@ -1,0 +1,35 @@
+import * as Y from 'yjs';
+import JSZip from 'jszip';
+import mammoth from 'mammoth';
+import {randomUUID} from 'node:crypto';
+import ExcelJS from 'exceljs';
+export async function checkLiveDocumentFields({req,eq,loaded,sync,base,token,writer,reader,staff}){
+ const enc=v=>Buffer.from(v).toString('base64');
+ const project=await req('projects',{name:'实时活动项目'}),event=await req('projects/'+project.id+'/events',{canonical_name:'开营',time_spec:{date:{value:'2026-11-15',certainty:'confirmed'}}});
+ const task=await req('tasks',{project_id:project.id,event_id:event.id,title:'海报',template_key:'poster'}),person=await req('tasks',{project_id:project.id,event_id:event.id,title:'主持人',template_key:'person-5'});
+ const hidden=await req('tasks',{project_id:project.id,event_id:event.id,title:'保密任务',template_key:'note',workspace:{allowed_tags:['指导老师']}});
+ const sheet=await req('documents',{kind:'sheet',title:'智能表'}),word=await req('documents',{kind:'word',title:'可编辑文稿'});
+ const data=await loaded(sheet.id),meta=await req('me'),refs=data.getMap('relations');
+ refs.set('0:0',{kind:'task',id:task.id,label:'伪造标题'});refs.set('0:1',{kind:'task_deadline',id:task.id,label:'错误日期'});refs.set('0:2',{kind:'task_state',id:task.id,label:'错误状态'});refs.set('0:3',{kind:'people',id:staff.id,ids:[staff.id,meta.id],label:'错误人员'});refs.set('0:4',{kind:'document',id:word.id,label:'文档'});
+ const form=new FormData();form.append('file',new Blob(['文件内容'],{type:'text/plain'}),'可嵌入文件.txt');const file=await req('assets/upload',form);refs.set('0:5',{kind:'asset',id:file.asset_id,label:'文件'});
+ const first=await sync(sheet.id,data);eq(first.bindings['0:0'].label,'海报');eq(first.bindings['0:1'].label,'2026-11-15');eq(first.bindings['0:3'].items.length,2);eq(first.bindings['0:5'].label,'可嵌入文件.txt');
+ let t=await req('tasks/'+task.id);await req('tasks/'+task.id,{expected_version:t.version,title:'最新海报',workspace:{...t.workspace,state:'done',assignee_ids:[staff.id]},deadline_spec:{mode:'absolute',date:{value:'2026-11-12',certainty:'tentative'}}},'PATCH');
+ const refreshed=await req('documents/'+sheet.id+'/sync',{session_id:randomUUID()});eq(refreshed.bindings['0:0'].label,'最新海报');eq(refreshed.bindings['0:1'].label,'2026-11-12（暂定）');eq(refreshed.bindings['0:2'].value,'done');
+ await req('documents/'+word.id,{title:'改名文稿'},'PATCH');eq((await req('documents/'+sheet.id)).bindings['0:4'].label,'改名文稿');eq((await req('documents/'+word.id+'/context')).title,'改名文稿');
+ const inaccessible=await loaded(sheet.id);inaccessible.getMap('relations').set('2:0',{kind:'task_state',id:hidden.id,label:'敏感'});await req('documents/'+sheet.id+'/sync',{session_id:randomUUID(),update:enc(Y.encodeStateAsUpdate(inaccessible))},'POST',404,writer);
+ const e=await req('events/'+event.id+'/online-sheet',{});eq((await req('events/'+event.id+'/online-sheet',{},'POST',201,writer)).id,e.id);
+ const ed=await req('documents/'+e.id);eq(ed.source_event_id,event.id);eq(ed.can_edit,false);eq(ed.can_edit_fields,true);eq((await req('documents?limit=100')).items.some(r=>r.id===e.id),false);
+ const view=await loaded(e.id);eq(view.getArray('sheetTabs').toArray(),['materials','people']);eq(view.getMap('sheetNames').get('Sheet1'),'任务表');eq(view.getText('cell:0:2').toString(),'ddl');eq(view.getMap('relations').get('materials|1:1').id,task.id);eq(view.getMap('relations').get('people|1:1').id,person.id);
+ eq(Object.values(ed.bindings).some(r=>r.id===hidden.id),true);
+ const staffView=await req('documents/'+e.id,undefined,'GET',200,writer);eq(Object.values(staffView.bindings).some(r=>r.id===hidden.id),false);const decoded=new Y.Doc();Y.applyUpdate(decoded,Buffer.from(staffView.state,'base64'));eq([...decoded.getMap('relations').values()].some(r=>r.id===hidden.id),false);
+ const readerView=await req('documents/'+e.id,undefined,'GET',200,reader);eq(readerView.can_edit_fields,false);view.getText('cell:0:0').insert(0,'越权改结构');await req('documents/'+e.id+'/sync',{session_id:randomUUID(),update:enc(Y.encodeStateAsUpdate(view))},'POST',403);
+ await req('documents/'+e.id,{title:'不能改名'},'PATCH',403);await req('documents/'+e.id+'/copy',{},'POST',403,reader);
+ const eventCopy=await req('documents/'+e.id+'/copy',{}),copyMeta=await req('documents/'+eventCopy.id);eq(copyMeta.source_event_id,null);eq(copyMeta.can_edit,true);eq((await loaded(eventCopy.id)).getArray('sheetTabs').length,2);
+ let p=await req('tasks/'+person.id);await req('tasks/'+person.id,{expected_version:p.version,assignee_account_id:null,workspace:{...p.workspace,assignee_ids:[staff.id],components:p.workspace.components.map(c=>({...c,text:'主持嘉宾'}))}},'PATCH');
+ const current=await req('documents/'+e.id+'/sync',{session_id:randomUUID()});eq(!!current.reset_state,true);eq(current.bindings['people|1:2'].ids,[staff.id]);eq(current.bindings['people|1:3'].label.includes('主持嘉宾'),true);
+ const unchanged=await req('documents/'+e.id+'/sync',{session_id:randomUUID()});eq(unchanged.reset_state,current.reset_state);
+ const exportRes=await fetch(base+'/documents/'+e.id+'/export.xlsx',{headers:{Authorization:'Bearer '+token}});eq(exportRes.status,200);const book=new ExcelJS.Workbook();await book.xlsx.load(Buffer.from(await exportRes.arrayBuffer()));eq(book.worksheets.map(w=>w.name),['任务表','物料表','人员表']);eq(book.getWorksheet('物料表').getCell('B2').value,'最新海报');eq(book.getWorksheet('人员表').getCell('C2').value,'协作者');
+ const wordDoc=await loaded(word.id),heading=new Y.XmlElement('heading');heading.setAttribute('level',1);heading.insert(0,[new Y.XmlText('大标题')]);const paragraph=new Y.XmlElement('paragraph'),text=new Y.XmlText();paragraph.insert(0,[text]);wordDoc.getXmlFragment('default').insert(0,[heading,paragraph]);text.insert(0,'可编辑正文',{bold:{},italic:{},textStyle:{color:'#123456'}});const image=new Y.XmlElement('image');image.setAttribute('src','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZKkAAAAASUVORK5CYII=');wordDoc.getXmlFragment('default').push([image]);await sync(word.id,wordDoc);
+ const wordRes=await fetch(base+'/documents/'+word.id+'/export.docx',{headers:{Authorization:'Bearer '+token}});eq(wordRes.status,200);const bytes=Buffer.from(await wordRes.arrayBuffer()),zip=await JSZip.loadAsync(bytes),xml=await zip.file('word/document.xml').async('string');eq(xml.includes('Heading1'),true);eq(xml.includes('<w:b/>'),true);eq(xml.includes('123456'),true);eq(!!zip.file('word/media/image1.png'),true);eq((await mammoth.extractRawText({buffer:bytes})).value.includes('可编辑正文'),true);
+ await req('task/'+task.id,undefined,'DELETE');eq((await req('documents/'+sheet.id)).bindings['0:0'].unavailable,true);eq(Object.values((await req('documents/'+e.id)).bindings).some(r=>r.id===task.id),false);
+}

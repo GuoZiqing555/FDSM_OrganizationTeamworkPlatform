@@ -1,0 +1,26 @@
+name: Build Ubuntu release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: bash scripts/rebuild-ubuntu.sh --install
+      - run: npm run check:architecture && npm run test:update
+      - run: npm run package:release -- .backups/release
+      - run: node scripts/update-e2e.mjs .backups/release/org-os-linux-x64.zip
+      - name: Publish tested ZIP and SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" .backups/release/* --verify-tag --generate-notes

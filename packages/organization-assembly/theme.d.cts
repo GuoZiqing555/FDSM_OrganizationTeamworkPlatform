@@ -1,0 +1,11 @@
+export const motionLevels:readonly ['off','subtle','standard','full'];
+export type MotionLevel=typeof motionLevels[number];
+export type Appearance={version:number;style:string;colors:Record<string,string>;motion_level:MotionLevel};
+export type OrganizationAppearance=Appearance & {allow_personal:boolean};
+export type PersonalAppearance={version:number;style:string|null;colors:Record<string,string>;motion_level:MotionLevel|null};
+export const defaultTheme:Readonly<Record<string,string>>;
+export const themeKeys:readonly string[];
+export type OrganizationTheme = {scheme:'dark'|'light'; colors:Record<string,string>; adjusted:string[]};
+export function resolveTheme(overrides?:Record<string,string>):OrganizationTheme;
+export function mix(a:string,b:string,fraction:number):string;
+export function contrast(a:string,b:string):number;

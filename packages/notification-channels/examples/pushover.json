@@ -1,0 +1,29 @@
+{
+  "format": "org-os-notification-v1",
+  "id": "pushover",
+  "version": 1,
+  "name": "Pushover",
+  "endpoint": "https://api.pushover.net/1/messages.json",
+  "auth": {
+    "type": "body",
+    "field": "token"
+  },
+  "admin_guide": "在 Pushover 网站登录后创建一个应用，新建渠道时把应用的 API Token 填入「渠道凭证」。每位成员需有自己的 Pushover 账号，并在接收设备上启用通知。",
+  "recipient_label": "User Key",
+  "guide": "登录 Pushover，在首页复制自己的 User Key。请使用个人接收密钥，避免把确认码发送到群组。",
+  "verification": {
+    "user": "{{recipient}}",
+    "title": "Org OS 绑定确认",
+    "message": "确认码为 {{code}}，10 分钟内有效，请勿转发。"
+  },
+  "notification": {
+    "user": "{{recipient}}",
+    "title": "{{title}}",
+    "message": "你有一条新的待办，请打开工作台查看。",
+    "url": "{{url}}"
+  },
+  "success": {
+    "field": "status",
+    "equals": 1
+  }
+}

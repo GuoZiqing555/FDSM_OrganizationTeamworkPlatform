@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.next-dev/
+dist/
+.data/
+.data-*/
+.demo-data/
+.backups/
+.logs/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+coverage/
+docs/spec/v1.1/例会纪要/
+docs/spec/v1.1/fixtures/*原始场记*

@@ -1,0 +1,5 @@
+export async function readPublicLink(url:string){
+ // Only public document hosts, with redirect checks and bounded responses.
+ const allowed=(u:URL)=>u.protocol==='https:'&&['docs.qq.com','doc.weixin.qq.com','xiumi.us','v.xiumi.us','r.xiumi.us'].includes(u.hostname)&&!u.username&&!u.password&&!u.port;
+ let current=new URL(url);for(let i=0;i<4;i++){if(!allowed(current))throw Error('仅支持公开的腾讯文档和秀米链接');const res=await fetch(current,{redirect:'manual',signal:AbortSignal.timeout(10000)});if(res.status>=300&&res.status<400){current=new URL(res.headers.get('location')||'',current);continue;}if(!res.ok||!res.body)throw Error('链接不可读取');const reader=res.body.getReader();let size=0,parts:Uint8Array[]=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1024*1024){await reader.cancel();throw Error('页面过大');}parts.push(value);}return Buffer.concat(parts).toString('utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,10000);}throw Error('跳转过多');
+}

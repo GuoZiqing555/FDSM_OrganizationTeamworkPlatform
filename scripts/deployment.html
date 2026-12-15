@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组织部署 · 管理平台</title>
+  <link rel="stylesheet" href="/console.css">
+  <script type="module" src="/console.mjs"></script>
+</head>
+<body>
+  <main id="login" class="sign-in" hidden>
+    <form id="login-form">
+      <span class="mark" aria-hidden="true">组</span>
+      <h1>组织部署管理平台</h1>
+      <label>平台管理员密码<input required type="password" name="password" autocomplete="current-password"></label>
+      <button class="primary">登录</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+  </main>
+  <div id="console" class="console" hidden>
+    <aside aria-label="部署管理导航">
+      <div class="brand"><span class="mark" aria-hidden="true">组</span><strong>组织部署</strong></div>
+      <nav id="platform-navigation" aria-label="平台功能"></nav>
+      <button id="logout">退出登录</button>
+    </aside>
+    <main class="workspace">
+      <header class="toolbar"><span>部署管理平台</span><span>平台管理员</span></header>
+      <section id="content" class="sheet" aria-live="polite"></section>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="org-form">
+      <header class="row" id="editor-heading"><h2>新建组织</h2><button type="button" class="quiet close" data-close aria-label="关闭">×</button></header>
+      <fieldset class="config-fields" data-config="profile">
+        <label>组织名称<input name="name" maxlength="80" required></label>
+        <label>组织标志（PNG）<input name="logo" type="file" accept="image/png"></label>
+        <label class="check" id="remove-logo"><input name="removeLogo" type="checkbox">移除当前标志</label>
+      </fieldset>
+      <fieldset class="config-fields" data-config="domain">
+        <label>组织路径<input name="path_prefix" maxlength="63" placeholder="training" autocomplete="off"><small class="muted" id="subdomain-preview"></small></label><label>内网穿透地址<input name="access_url" type="url" placeholder="https://training.example.org" autocomplete="off"></label>
+      </fieldset>
+      <fieldset class="config-fields" data-config="login">
+        <label>登录页标题<input name="loginTitle" maxlength="60" placeholder="欢迎回来"></label>
+        <label>登录页说明<textarea name="loginDescription" maxlength="160" rows="2" placeholder="登录组织运营工作台"></textarea></label>
+        <label>登录页主图<select name="loginImageMode">
+          <option value="default">使用默认主图</option>
+          <option value="custom">使用自定义主图</option>
+          <option value="none">关闭主图</option>
+        </select></label>
+        <label id="login-image-field" hidden>上传登录页主图
+          <input name="loginImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <small class="muted" id="login-image-hint"></small>
+        </label>
+        <a id="preview-login" hidden target="_blank" rel="noopener noreferrer">预览登录页 ↗</a>
+      </fieldset>
+      <fieldset class="config-fields columns" data-config="storage">
+        <label>组织文件额度 (GB)<input name="quota" type="number" min="0.0009765625" max="1048576" step="any" required></label>
+        <label>单次上传上限 (MiB)<input name="upload" type="number" min="1" max="2048" required></label>
+      </fieldset>
+      <fieldset class="config-fields" data-config="features">
+        <div class="columns">
+          <label>工作台层级<select name="mode"><option value="three_level">三级模式</option><option value="two_level" selected>二级模式</option></select></label>
+          <label>任务卡片<select name="cardMode"><option value="full">完整模式</option><option value="simple" selected>简洁模式</option></select></label>
+        </div>
+        <fieldset>
+          <legend>权限档位</legend>
+          <div class="check"><span data-tier-rank="admin">1 级</span> 系统管理员</div>
+          <label class="check"><input name="tier_full" data-permission-tier="full" type="checkbox" checked><span data-tier-rank="full">2 级</span> 完全权限</label>
+          <label class="check"><input name="tier_standard" data-permission-tier="standard" type="checkbox" checked><span data-tier-rank="standard">3 级</span> 正常权限</label>
+          <label class="check"><input name="tier_basic" data-permission-tier="basic" type="checkbox" checked><span data-tier-rank="basic">4 级</span> 基础权限</label>
+          <div class="check"><span data-tier-rank="restricted">5 级</span> 受限权限</div>
+        </fieldset>
+        <fieldset>
+          <legend>功能开关</legend>
+          <label class="check"><input name="announcement" type="checkbox">组织公告</label>
+          <label class="check"><input name="ai" type="checkbox">AI 助手</label>
+          <label class="check"><input name="documents" type="checkbox">在线文档</label>
+          <label class="check"><input name="review" type="checkbox">任务审核</label>
+          <label class="check"><input name="component_status" type="checkbox">子组件完成情况</label>
+          <label class="check"><input name="component_assignees" type="checkbox">子组件负责人</label>
+          <label class="check"><input name="project_templates" type="checkbox" checked>项目模板</label>
+          <label class="check"><input name="showcase" type="checkbox">组织宣传页</label>
+          <label class="check"><input name="animations" type="checkbox" checked>网页动效</label>
+        </fieldset>
+        <fieldset>
+          <legend>资料库入口</legend>
+          <label class="check"><input name="volunteers" type="checkbox">志愿者库</label>
+          <label class="check"><input name="images" type="checkbox" checked>图片库</label>
+          <label class="check"><input name="gallery" type="checkbox">作品库</label>
+        </fieldset>
+        <fieldset>
+          <legend>活动主页</legend>
+          <label class="check"><input name="event_people" type="checkbox">现场人员表</label>
+          <label class="check"><input name="event_materials" type="checkbox">现场物料清单</label>
+        </fieldset>
+      </fieldset>
+      <fieldset class="config-fields" data-config="ai">
+        <label>接口地址<input name="base_url" type="url" placeholder="https://api.openai.com/v1"></label>
+        <label>模型<input name="model" list="models"><datalist id="models"></datalist></label>
+        <label>API 密钥<input name="api_key" type="password" autocomplete="off"></label>
+        <div class="row"><label class="check"><input name="clear_api_key" type="checkbox">清除已保存的密钥</label><button type="button" id="load-models">读取已保存接口的模型</button></div>
+        <p class="muted">修改模型、接口地址或密钥会重启运行中的组织。</p>
+      </fieldset>
+      <p id="editor-error" role="alert"></p>
+      <p id="editor-status" role="status"></p>
+      <footer class="row"><button type="button" data-close id="cancel-org">取消</button><button class="primary" id="save-org">创建组织</button></footer>
+    </form>
+  </dialog>
+  <dialog id="inspector"></dialog>
+</body>
+</html>

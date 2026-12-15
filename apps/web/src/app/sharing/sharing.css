@@ -1,0 +1,37 @@
+.shared-project,.shared-form{display:grid;gap:14px}
+.shared-section-heading,.shared-actions,.shared-identity{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.shared-section-heading{justify-content:space-between}
+.shared-form label{display:grid;gap:5px}
+.shared-event,.shared-identity,.shared-invitations{padding:14px 18px}
+.shared-event h2{font-size:16px;margin:0}
+.shared-event .list-row,.shared-invitations .list-row{gap:10px}
+.shared-event .list-row>div:first-child,.shared-invitations .list-row>div:first-child{flex:1}
+.shared-identity{margin-bottom:14px}
+.shared-identity code{overflow-wrap:anywhere}
+.shared-event p,.shared-invitations p{margin:4px 0 0}
+.shared-form>.shared-actions{justify-content:flex-end}
+.shared-people{max-height:326px;min-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.shared-people .shared-person{display:flex;align-items:center;gap:9px;padding:8px;border-bottom:1px solid var(--line)}
+.shared-person input{width:16px;height:16px;flex:none}
+.shared-people>p{padding:8px}
+.shared-form .shared-check{display:flex;align-items:center;gap:8px}
+.shared-check input{width:16px;height:16px}
+.shared-task{border-bottom:1px solid var(--line)}
+.shared-task .list-row{border-bottom:0}
+.shared-note{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 12px 10px;margin:0 0 8px;background:#f5f8fc;border-radius:8px}
+.shared-note>div{min-width:0}
+.shared-note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.share-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.share-modes button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 8px;background:transparent;border:1px solid var(--line);color:inherit;border-radius:8px;cursor:pointer}
+.share-modes button[aria-pressed=true]{background:#eff5fb;border-color:#acc3dd;color:#254b78}
+.share-modes svg{flex:none}
+.share-object-name{overflow-wrap:anywhere;font-size:16px}
+.share-public{max-width:900px;margin:0 auto;padding:32px clamp(16px,4vw,40px)}
+.share-public h1{margin:0 0 6px;font-size:clamp(23px,5vw,34px);overflow-wrap:anywhere}
+.share-public header{margin-bottom:22px}
+.share-public .shared-event{margin-bottom:12px}
+.event-share-option{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.event-share-option .shared-actions{justify-content:flex-end}
+.event-share-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.event-share-choice p{margin:0}
+.event-share-choice button{flex:none}

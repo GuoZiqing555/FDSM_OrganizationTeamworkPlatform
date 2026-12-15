@@ -1,0 +1,35 @@
+{
+  "name": "org-os",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @org-os/api",
+    "dev:web": "npm run dev -w @org-os/web",
+    "build": "npm run build -w @org-os/api && npm run build -w @org-os/web",
+    "package:release": "node scripts/package-release.mjs",
+    "package:update": "node scripts/package-update.mjs",
+    "test:update": "node --test scripts/update.test.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "test": "npm run test -w @org-os/api",
+    "test:ai-entry": "npm run build -w @org-os/api && node scripts/ai-entry-e2e.mjs",
+    "test:assistance": "npm run build -w @org-os/api && node scripts/assistance-e2e.mjs",
+    "test:task-review": "npm run build -w @org-os/api && node scripts/task-review-e2e.mjs",
+    "test:project-pages": "npm run build -w @org-os/api && node scripts/project-pages-e2e.mjs",
+    "test:project-semesters": "npm run build -w @org-os/api && node scripts/project-semesters-e2e.mjs",
+    "test:personal-library": "npm run build -w @org-os/api && node scripts/personal-library-e2e.mjs",
+    "test:e2e": "npm run build -w @org-os/api && node scripts/e2e.mjs",
+    "test:recovery": "npm run build -w @org-os/api && node scripts/recovery-smoke.mjs",
+    "test:robustness": "npm run build -w @org-os/api && node scripts/robustness-e2e.mjs",
+    "test:web": "npm run build && node scripts/web-smoke.mjs",
+    "test:ai-offline": "npm run build -w @org-os/api && node scripts/ai-offline-smoke.mjs",
+    "test:showcase": "npm run build -w @org-os/api && node scripts/showcase-e2e.mjs",
+    "start:local": "node scripts/start-local.mjs",
+    "start:deployment": "node scripts/deployment.mjs",
+    "test:deployment": "node scripts/deployment-e2e.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.2"
+  }
+}

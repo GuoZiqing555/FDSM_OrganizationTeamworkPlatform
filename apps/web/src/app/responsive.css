@@ -1,0 +1,158 @@
+/* Shared layout and touch controls. Feature-specific layouts stay with the feature. */
+.sidebar {height:var(--viewport-height)}
+.sidebar nav {min-height:0;overscroll-behavior:contain}
+.sidebar :is(.brand,.sidebar-user,.nav-link) {flex-shrink:0}
+.sidebar .brand>div:last-child {min-width:0}
+.sidebar .brand strong {overflow:hidden;text-overflow:ellipsis}
+.sidebar .brand-mark {flex:none}
+
+/* Keep navigation labels on tablets, including when a window is resized in split view. */
+@media (min-width:780.01px) and (max-width:1120px) {
+  .app-shell {--rail-width:calc(84px + env(safe-area-inset-left))}
+  .app-shell:not(.document-workspace)>.sidebar[id] {
+    min-width:var(--rail-width);width:var(--rail-width);padding:18px 6px 10px calc(6px + env(safe-area-inset-left))
+  }
+  .app-shell:not(.document-workspace)>.sidebar[id] .brand {justify-content:center;padding:0 0 14px;gap:0}
+  .app-shell:not(.document-workspace)>.sidebar[id] .brand>div:last-child,
+  .app-shell:not(.document-workspace)>.sidebar[id] .user-copy,
+  .app-shell:not(.document-workspace)>.sidebar[id] .sidebar-label {
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+  }
+  .app-shell:not(.document-workspace)>.sidebar[id] nav {gap:3px;scrollbar-width:thin}
+  .app-shell:not(.document-workspace)>.sidebar[id] .nav-link {flex-direction:column;justify-content:center;gap:4px;padding:9px 2px;font-size:12px;line-height:18px;text-align:center}
+  .app-shell:not(.document-workspace)>.sidebar[id] .nav-unread-dot {position:absolute;top:6px;right:14px}
+  .app-shell:not(.document-workspace)>.sidebar[id] .sidebar-user {flex-direction:column;gap:4px;padding:8px 0 0}
+  .app-shell:not(.document-workspace)>.sidebar[id] .sidebar-account,
+  .app-shell:not(.document-workspace)>.sidebar[id] .icon-button {min-height:42px;width:100%;justify-content:center}
+  /* Dock the shortcut in the rail, leaving the rightmost table column usable. */
+  .app-shell:not(.document-workspace)[data-assistant-dock] {
+    --account-height:98px
+  }
+  .app-shell:not(.document-workspace)[data-assistant-dock] .sidebar-user {height:var(--account-height);margin-top:56px}
+  .app-shell:not(.document-workspace)[data-assistant-dock] .assistant-workspace.is-floating {
+    left:calc(var(--rail-width) - 64px);right:auto;bottom:calc(var(--account-height) + 16px);z-index:21;
+  }
+  .app-shell:not(.document-workspace)[data-assistant-dock] .is-floating .aw-fab {width:44px;height:44px;box-shadow:none}
+  .app-shell:not(.document-workspace)[data-assistant-dock] .is-floating .aw-panel {
+    left:72px;right:auto;bottom:calc(-4px - var(--account-height));transform-origin:bottom left;
+    height:min(780px,calc(var(--viewport-height) - 24px));
+  }
+}
+
+@media (max-width:1120px) {
+  .app-shell:not(.assistant-shell,.document-workspace)>.main-area {padding:24px max(22px,env(safe-area-inset-right)) 72px 22px}
+  .page-header {gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  .page-header .header-action {max-width:100%;flex-wrap:wrap;align-items:center}
+  .page-header h1 {min-width:0;overflow-wrap:anywhere;line-height:1.35}
+  .page-address {margin-bottom:14px;line-height:20px}
+  .project-grid,.project-grid.large {grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+  .project-filters {gap:12px;margin-bottom:20px}
+  .project-filters .project-search {min-width:0}
+  .filter-grid label,.project-filters label {min-width:0}
+  :is(.project-filters,.filter-grid,.admin-people-search) :is(input,select) {width:100%;min-width:0}
+  .documents-page .documents-filters {flex-wrap:wrap;white-space:normal}
+  .documents-filters .documents-search {flex:1 1 220px;min-width:0}
+  .documents-filters .documents-search input {flex:1}
+  .workspace-overlay {
+    --dialog-gap:16px;
+    --top-gap:max(var(--dialog-gap),env(safe-area-inset-top));
+    --bottom-gap:max(var(--dialog-gap),env(safe-area-inset-bottom));
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    padding:var(--top-gap) max(var(--dialog-gap),env(safe-area-inset-right))
+            var(--bottom-gap) max(var(--dialog-gap),env(safe-area-inset-left));
+    max-height:var(--viewport-height);overscroll-behavior:contain;
+  }
+  .workspace-overlay>.workspace-dialog {
+    min-width:0;max-width:100%;max-height:min(820px,calc(var(--viewport-height) - var(--top-gap) - var(--bottom-gap)));
+    overscroll-behavior:contain;
+  }
+}
+
+@media (max-width:780px) {
+  .app-shell {
+    --gutter:clamp(12px,3.8vw,22px);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --left:max(var(--gutter),env(safe-area-inset-left));
+    --right:max(var(--gutter),env(safe-area-inset-right));
+  }
+  .app-shell:not(.assistant-shell,.document-workspace)>.main-area {
+    padding:calc(12px + var(--safe-top)) var(--right) calc(78px + var(--safe-bottom)) var(--left);
+  }
+  /* Reserve a mobile toolbar above the scrollable page, clear of row actions and deadlines. */
+  html:has(.mobile-menu) {scroll-padding-top:calc(70px + env(safe-area-inset-top))}
+  .app-shell[data-page-header] {
+    --toolbar-height:calc(62px + var(--safe-top));
+    --toolbar-actions:54px
+  }
+  .app-shell[data-page-header][data-assistant-dock] {--toolbar-actions:104px}
+  .app-shell[data-page-header]>.main-area {padding-top:calc(var(--toolbar-height) + 12px)}
+  .app-shell[data-page-header] :is(.page-address,.project-heading .project-breadcrumb) {
+    position:fixed;z-index:16;inset:0 0 auto;max-width:none;margin:0;height:var(--toolbar-height);
+    flex-wrap:nowrap;white-space:nowrap;align-items:center;
+    background:var(--org-card);border-bottom:1px solid var(--org-border);
+    padding:var(--safe-top) calc(var(--right) + var(--toolbar-actions)) 0 var(--left);
+  }
+  .app-shell[data-page-header] .page-address a {overflow:hidden;text-overflow:ellipsis}
+  .app-shell[data-page-header] .style-actions {top:var(--toolbar-height)}
+  .app-shell[data-page-header] .assistant-workspace.is-floating {top:calc(10px + var(--safe-top));right:calc(var(--right) + 52px);bottom:auto;z-index:17}
+  .app-shell[data-page-header] .assistant-workspace.is-open {z-index:110}
+  .app-shell[data-page-header] .is-floating .aw-fab {width:44px;height:44px;box-shadow:none}
+  .app-shell[data-page-header] .is-floating .aw-panel {
+    top:54px;right:-52px;bottom:auto;transform-origin:top right;
+    width:min(510px,calc(100vw - var(--left) - var(--right)));
+    height:calc(var(--viewport-height) - var(--toolbar-height) - var(--safe-bottom) - 14px);
+  }
+  .mobile-menu {top:calc(10px + var(--safe-top));right:var(--right)}
+  .mobile-menu[aria-expanded=true]~.assistant-workspace.is-floating {visibility:hidden}
+  .assistant-shell .main-area {padding:var(--safe-top) var(--right) var(--safe-bottom) var(--left)}
+  .sidebar {padding-top:calc(18px + var(--safe-top));padding-bottom:calc(10px + var(--safe-bottom));padding-left:var(--left)}
+  .sidebar .brand {padding-bottom:18px}
+  .sidebar .nav-link {min-height:46px}
+  .sidebar .sidebar-user {padding-top:10px}
+  .sidebar-user .icon-button {width:42px;height:42px}
+  .page-address {min-height:40px;gap:6px;margin-bottom:10px}
+  .page-header {padding:0;flex-direction:row;margin-bottom:16px}
+  .page-header h1 {font-size:clamp(22px,5vw,26px)}
+  .page-header .header-action {align-self:center;gap:6px}
+  .page-header .header-action>.btn {padding-inline:12px}
+  .assistant-workspace.is-floating {right:var(--right);bottom:calc(14px + var(--safe-bottom))}
+  .workspace-overlay {--dialog-gap:10px}
+  .workspace-overlay>.workspace-dialog:not(.task-dialog) {padding:16px}
+  .workspace-dialog>header>.icon-button {width:38px;height:38px;flex:none}
+  .workspace-dialog.wide.task-dialog>header {gap:8px}
+  .task-dialog .task-header-main .task-status-dot {height:32px;width:32px}
+  .task-dialog .task-header-main .task-status-dots {gap:8px}
+  .task-dialog .task-header-main .task-title {font-size:21px}
+  .task-dialog :is(.task-assignee-button,.task-edit-button,.task-upload-button) {min-height:36px}
+  .panel:has(>.filter-grid,.admin-people-toolbar) {padding:16px}
+  .filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .filter-grid label {gap:3px}
+  .filter-grid .search-field {min-width:0}
+  .admin-people-search {min-width:0;width:100%}
+  .admin-people-search .btn {flex-shrink:0}
+  .admin-people-toolbar~.list .list-row {flex-wrap:wrap;gap:6px 10px}
+  .admin-people-toolbar~.list .row-main {flex:1 1 50%;min-width:0}
+  .admin-people-toolbar~.list .account-actions {display:flex;flex:1 0 100%;justify-content:flex-end;gap:8px}
+  .account-actions .btn {min-height:38px}
+  .list-pagination {flex-wrap:wrap;gap:6px}
+}
+
+@media (max-width:680px) {
+  .project-filters {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;
+  }
+  .project-filters label {gap:4px}
+  .project-filters .project-search:has(+.btn) {grid-column:1/-1;padding-right:94px;grid-row:2}
+  .project-filters .project-search+.btn {justify-self:end;grid-column:2;grid-row:2}
+  .documents-filters .documents-search {flex-basis:100%}
+}
+
+@media (pointer:coarse), (max-width:780px) {
+  .page-header :is(.btn,select),.project-filters :is(.btn,input,select),.filter-grid :is(input,select),
+  .workspace-dialog :is(.btn,select),.calendar-more-list a {min-height:42px}
+  :is(.admin-form,.workspace-dialog,.login-form,.aw-composer,.project-search,.admin-people-search,.filter-grid,.documents-search)
+  :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),textarea) {
+    font-size:16px;
+  }
+}

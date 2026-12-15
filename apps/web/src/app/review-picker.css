@@ -1,0 +1,33 @@
+.workspace-dialog.review-recipient-dialog { width: min(470px, calc(100vw - 32px)); }
+.review-picker-groups {
+  display: grid;
+  gap: 16px;
+  max-height: min(48vh, 370px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.review-picker-groups h3 { font-size: 13px; margin: 0 0 5px; }
+.review-picker-groups p { margin: 3px 0 0; font-size: 12px; }
+.review-picker-people { display: grid; gap: 3px; }
+.review-picker-people label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.review-picker-people label:hover, .review-picker-people label:has(:checked) { background: var(--blue-soft); }
+.review-picker-people label input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); flex-shrink: 0; }
+.review-picker-people label span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; overflow-wrap: anywhere; }
+.review-picker-people label strong { font-size: 13px; }
+.review-picker-people label small { font-size: 12px; }
+.review-picker-selected { margin: 12px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.review-picker footer { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.review-picker-other { margin-left: auto; }
+.review-picker-all > button { margin-bottom: 8px; }
+.review-picker-all .task-assignee-panel .picker-options { max-height: min(31vh, 275px); }
+@media (max-width: 500px) {
+  .review-picker footer .btn { padding-inline: 9px; }
+}

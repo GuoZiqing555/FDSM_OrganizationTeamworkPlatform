@@ -1,0 +1,92 @@
+.home-shortcuts:empty{display:none}
+/* Bridge the original layout variables once. New components use --org-* directly. */
+:root[data-organization-theme] {
+ --bg:var(--org-background);
+ --panel:var(--org-card);
+ --surface:var(--org-surface);
+ --ink:var(--org-text);
+ --muted:var(--org-muted);
+ --line:var(--org-border);
+ --blue:var(--org-primary);
+ --blue-dark:var(--org-primaryHover);
+ --blue-soft:var(--org-accentSurface);
+ --green:var(--org-success);
+ --green-soft:var(--org-successSurface);
+ --amber:var(--org-warning);
+ --amber-soft:var(--org-warningSurface);
+ --purple:var(--org-special);
+ --purple-soft:var(--org-specialSurface);
+ accent-color:var(--blue);
+}
+:root[data-organization-scheme="dark"]{color-scheme:dark;--shadow:0 4px 18px #0003}
+:root[data-organization-theme] :focus-visible{outline-color:var(--org-focus)}
+:root[data-organization-theme] :is(input,textarea,select):not([type=checkbox],[type=radio],[type=color],[type=range],[type=file]):not(:disabled) {
+ color:var(--org-fieldText);
+}
+:root[data-organization-theme] :is(input,textarea)::placeholder{color:var(--org-placeholder);opacity:1}
+:root[data-organization-theme] .sidebar{
+ --muted:var(--org-sidebarMuted);
+ --ink:var(--org-sidebarText);
+ color:var(--org-sidebarText);
+ background:var(--org-sidebar);
+ border-color:var(--org-border);
+}
+.sidebar :is(.brand span,.sidebar-label,.user-copy span,.icon-button){color:var(--org-sidebarMuted)}
+.sidebar :is(.nav-link,.sidebar-account,.brand strong,.user-copy strong){color:var(--org-sidebarText)}
+.sidebar :is(.nav-link,.sidebar-account):hover{background:var(--org-sidebarHover);color:var(--org-sidebarHoverText)}
+.sidebar .nav-link.active{background:var(--org-navigationActive);color:var(--org-navigationText)}
+:root[data-organization-theme] .btn-primary{background:var(--org-button);color:var(--org-buttonText)}
+:root[data-organization-theme] .btn-primary:hover{background:var(--org-buttonHover);color:var(--org-buttonHoverText)}
+.btn-secondary,.avatar,.project-symbol{background:var(--blue-soft);color:var(--org-accentText)}
+.btn-secondary:hover{background:var(--org-hover);color:var(--blue)}
+.btn-quiet{background:var(--org-quietButton);color:var(--org-quietButtonText)}
+.btn-quiet:hover,.navigation-card:hover{background:var(--org-hover);color:var(--ink)}
+.btn-ghost-white,.welcome-card .btn-ghost-white{color:var(--org-buttonText);border-color:currentColor}
+:is(.aw-send,.aw-fab,.aw-approval .proposal-diff-label,.ai-draft .proposal-diff-label,.operation-decisions button[aria-pressed=true]):not(:disabled){
+ background:var(--org-button);color:var(--org-buttonText)
+}
+:root[data-organization-theme] .aw-send:hover:not(:disabled){background:var(--org-buttonHover);color:var(--org-buttonHoverText)}
+:root[data-organization-theme] :is(.error-box,.task-warning,.aw-connection-error,.risk-high){color:var(--org-danger);background:var(--org-dangerSurface)}
+:root[data-organization-theme] .project-task{color:var(--org-text)}
+:root[data-organization-theme] .sidebar .nav-link.active:hover{color:var(--org-navigationText);background:var(--org-navigationActive)}
+
+/* Keep the original geometry when loading an existing palette. */
+:root:not([data-organization-style="classic"])[data-organization-style] {
+ --shadow:var(--design-shadow);
+}
+:root:not([data-organization-style="classic"])[data-organization-style] body{font-family:var(--design-body)}
+:root:not([data-organization-style="classic"])[data-organization-style] :is(h1,h2,h3,.brand strong,.metric strong,.choice-caption strong,.style-actions strong){
+ font-family:var(--design-display);font-weight:var(--design-weight);letter-spacing:var(--design-tracking)
+}
+:root:not([data-organization-style="classic"])[data-organization-style] :is(.panel,.login-form,.project-card,.welcome-card,.task-card,.admin-entry,.shortcut-card,.navigation-card,.metric,.detail-hero,.gallery-card-modern,.document-card,.modal,.workspace-dialog,.ai-dock-panel,.public-form-card,.assistant-run,.task-component,.proposal-card,.review-summary,.catalog-task-tile,.upload-queue-panel){
+ border-radius:var(--design-cardRadius);border-width:var(--design-stroke);box-shadow:var(--design-shadow)
+}
+:root:not([data-organization-style="classic"])[data-organization-style] :is(.btn,.nav-link,.sidebar-account,.task-upload-button,.address-bar,.row-icon,.project-symbol,.login-mark,.brand-mark,.notice,.task-warning,.error-box,.event-square,.picker-options,.task-component button){
+ border-radius:var(--design-controlRadius)
+}
+:root:not([data-organization-style="classic"])[data-organization-style] :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select){
+ border-radius:min(12px,var(--design-controlRadius))
+}
+:root:is([data-organization-style="grid"],[data-organization-style="signal"]) :is(.btn,.address-bar){
+ border:var(--design-stroke) solid var(--org-border)
+}
+:root[data-organization-style="grid"] .btn-primary{box-shadow:var(--design-shadow)}
+:root[data-organization-style="signal"]{--muted:var(--org-text)}
+.organization-notice{max-width:880px}
+.organization-notice>header,.organization-notice footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.organization-notice h2{margin:0;overflow-wrap:anywhere}
+.organization-notice>p{margin:22px 0 0;white-space:pre-wrap;line-height:1.95;overflow-wrap:anywhere}
+.organization-notice footer{justify-content:flex-end}
+
+
+:root{
+ --card-hover-shadow:0 8px 22px var(--hover-tint,color-mix(in srgb,var(--org-primary) 15%,transparent));
+}
+:root[data-organization-scheme=dark]{--card-hover-shadow:0 6px 20px var(--hover-tint,color-mix(in srgb,var(--org-primary) 16%,transparent))}
+:root:is([data-organization-style=signal],[data-organization-style=grid]){--card-hover-shadow:5px 5px 0 var(--org-primary)}
+:root[data-organization-style=pop]{--card-hover-shadow:0 6px 0 var(--org-navigationActive)}
+@media(hover:hover) and (pointer:fine){
+ :root[data-organization-theme][data-organization-style] :is(.project-card,.admin-entry,.navigation-card,.gallery-card-modern,.document-card,.style-choice:not([aria-pressed=true]),.palette-choice:not([aria-pressed=true]),a.panel,button.panel:not(:disabled),[role="button"].panel:not([aria-disabled=true])):hover{
+  box-shadow:var(--card-hover-shadow);border-color:var(--org-primary)
+ }
+}

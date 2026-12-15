@@ -1,0 +1,75 @@
+.material-collection-filters label:first-child {flex:0 1 270px}
+.material-collection-filters label:nth-child(2) {flex:0 1 180px}
+.material-collection {display:grid;gap:22px}
+.material-semester h2 {margin:0 0 10px;font-size:16px;color:var(--org-text)}
+.material-entries,.pending-activity-list {border:1px solid var(--org-border);border-radius:12px;background:var(--org-card)}
+.material-entry {display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:20px;padding:18px 22px;min-width:0}
+.material-entry+.material-entry {border-top:1px solid var(--org-border)}
+.material-entry-heading {display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.material-entry-heading>div {min-width:0}
+.material-entry-heading h3 {font-size:17px;margin:0;overflow-wrap:anywhere}
+.material-task-title {border:0;background:none;padding:0;font:inherit;font-weight:650;text-align:left;color:var(--org-primary);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+.material-entry-project,.material-entry-meta {margin:5px 0 0;color:var(--org-muted);font-size:13px;overflow-wrap:anywhere}
+.material-entry-content {min-width:0;border-left:1px solid var(--org-border);padding-left:20px}
+.material-entry-content>:first-child,.material-entry-notes>:first-child {margin-top:0}
+.material-entry-notes>.material-messages:first-child {border-top:0;padding-top:0}
+.material-entry-paired {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.material-entry-paired>.material-file-list {border-left:1px solid var(--org-border);margin-top:0;padding-left:18px}
+.material-entry-paired>.material-file-list>li:first-child {padding-top:0}
+.material-entry-meta time,.material-text time {margin-left:11px;color:var(--org-muted);font-weight:400}
+.material-file-list,.pending-activity-list ul {list-style:none;margin:0;padding:0}
+.material-file-list {margin-top:11px}
+.material-file-list li {display:flex;align-items:flex-start;gap:9px;padding:7px 0}
+.material-file-list li>svg {margin-top:3px;color:var(--org-muted);flex:none}
+.material-file-list li>div {min-width:0}
+.material-file-title {background:none;border:0;padding:0;text-align:left;font:inherit;color:var(--org-primary);overflow-wrap:anywhere}
+.material-file-title:hover {text-decoration:underline;text-underline-offset:3px}
+.material-file-title svg {display:inline;margin-left:7px;vertical-align:-2px}
+.material-file-list small {display:block;margin-top:3px;color:var(--org-muted);font-size:12px}
+.material-text {margin-top:10px;overflow-wrap:anywhere}
+.material-text strong,.material-messages h4 {font-size:13px;color:var(--org-primary)}
+.material-text p {white-space:pre-wrap;margin:3px 0 0;font-size:14px;line-height:1.6}
+.material-messages {border-top:1px solid var(--org-border);margin-top:12px;padding-top:10px}
+.material-messages h4 {display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.workbench-pending-entry {display:flex;align-items:center;gap:11px;padding:13px 16px;margin:0 0 23px;border:1px solid var(--org-border);border-radius:10px;background:var(--org-card)}
+.workbench-pending-entry:hover {background:var(--org-card)}
+.workbench-pending-entry svg {color:var(--org-primary);flex:none}
+.workbench-pending-entry span {color:var(--org-primary);font-size:13px}
+.workbench-pending-entry svg:last-child {margin-left:auto}
+.pending-list-toolbar {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;color:var(--org-muted);font-size:13px}
+.pending-list-toolbar label {display:flex;flex-flow:row;align-items:center;gap:7px;font-size:13px;color:var(--org-text)}
+.pending-list-toolbar .btn {margin-left:auto}
+.pending-activity-list input[type="checkbox"] {width:16px;height:16px;margin:0;flex:none;accent-color:var(--org-focus)}
+.pending-activity-row {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(124px,20%) minmax(80px,12%);gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--org-border)}
+.pending-activity-row:not(:has(input)) {grid-template-columns:minmax(0,1fr) minmax(124px,20%) minmax(80px,12%)}
+.pending-activity-name {min-width:0;overflow-wrap:anywhere}
+.pending-activity-name a {font-weight:650}
+.pending-activity-name a:hover,.pending-receipt a:hover {text-decoration:underline;text-underline-offset:3px}
+.pending-activity-name span,.pending-activity-row small {display:block;margin-top:3px}
+.pending-activity-name span,.pending-activity-row>span,.pending-activity-row time {font-size:13px;color:var(--org-muted)}
+.pending-activity-row time {text-align:right;font-variant-numeric:tabular-nums}
+.pending-receipt {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;color:var(--org-text)}
+.pending-receipt a {display:inline-flex;align-items:center;gap:4px;color:var(--org-primary)}
+.pending-assign-dialog {width:min(100%,520px)}
+.pending-dialog-actions {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.permission-task-default {display:grid;gap:5px;border-bottom:1px solid var(--org-border);margin:0 0 12px;padding:0 0 12px}
+.permission-task-default label {display:flex;flex-direction:row;align-items:center;gap:8px;line-height:1.5;color:var(--org-text)}
+.permission-task-default input {margin:0;width:15px;height:15px;accent-color:var(--org-focus)}
+.permission-task-default p {margin:0 0 0 23px;color:var(--org-muted);font-size:13px;line-height:1.55}
+
+@media (max-width:650px) {
+ .material-collection-filters label:first-child,.material-collection-filters label:nth-child(2) {flex:1 1 136px;min-width:0}
+ .material-entry {grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:10px;padding:13px}
+ .material-entry-content {padding-left:10px}
+ .material-entry-paired {grid-template-columns:minmax(0,1fr);gap:10px}
+ .material-entry-paired>.material-file-list {border-left:0;border-top:1px solid var(--org-border);padding:10px 0 0}
+ .pending-activity-row {grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px}
+ .pending-activity-row:not(:has(input)) {grid-template-columns:minmax(0,1fr) auto}
+ .pending-activity-row input {grid-row:1 / span 2}
+ .pending-activity-name {grid-row:1;grid-column:2}
+ .pending-activity-row>span {grid-row:2;grid-column:2;overflow-wrap:anywhere}
+ .pending-activity-row small {display:inline;margin-left:6px}
+ .pending-activity-row time {grid-row:1;grid-column:3}
+ .pending-activity-row:not(:has(input)) .pending-activity-name,.pending-activity-row:not(:has(input))>span {grid-column:1}
+ .pending-activity-row:not(:has(input)) time {grid-column:2}
+}

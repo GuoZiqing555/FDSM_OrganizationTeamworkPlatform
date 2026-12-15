@@ -1,0 +1,44 @@
+.account-page :is(.page-header,.address-bar,.page-content){max-width:1110px;margin-inline:auto}
+.account-layout{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:20px;align-items:start;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.account-layout>*{min-width:0}
+.account-profile{grid-column:1/-1;display:grid;grid-template-columns:auto 1.25fr 1fr 1fr;gap:18px;align-items:center;padding:0 0 22px;border-bottom:1px solid var(--org-border)}
+.account-profile>span{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--org-navigationActive);color:var(--org-navigationText);font-size:25px;font-weight:600}
+.account-layout :is(h2,h3,p){margin:0}
+.account-layout :is(h2,.contact-information h3){font-size:18px;line-height:1.4}
+.account-layout .account-profile h2{font-size:21px}
+.account-profile strong{font-size:16px;font-weight:550}
+.account-layout :is(.account-profile p,.account-login p,.contact-information p,.account-receivers>p){font-size:14px;color:var(--org-muted)}
+.account-layout .panel{margin:0;max-width:none;padding:24px;box-shadow:none}
+.account-layout .panel-head{margin:0 0 10px}
+.account-login{grid-column:2;grid-row:2/4}
+.account-receivers{grid-column:1}
+.account-receivers>h2{margin-bottom:14px}
+:root[data-organization-style] .account-layout .account-receivers .panel.wechat-account-panel{border:0;border-radius:0;padding:14px 0 0;border-top:1px solid var(--org-border);box-shadow:none}
+.account-receivers .wechat-account-panel+.wechat-account-panel{margin-top:16px}
+.account-receivers .panel-head h3,.account-login h3{font-size:15px}
+.account-layout form,.account-layout .form-stack{display:grid;gap:16px;margin:18px 0 0}
+.account-layout .contact-information form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.account-layout .contact-information .button-group{grid-column:1/-1}
+.account-layout form label{display:grid;gap:6px;min-width:0;font-weight:500}
+.account-layout :is(.contact-information,.account-login) input:not([hidden]){width:100%;min-width:0;min-height:42px;margin:0;font-size:15px}
+.account-login form+form{padding-top:20px;margin-top:22px;border-top:1px solid var(--org-border)}
+.account-login form p{margin-top:-8px}
+.account-login .btn{justify-self:start}
+.account-layout .btn{min-height:40px}
+@media(min-width:1041px){
+ .account-layout{grid-template-rows:auto max-content auto}
+ .account-layout>.account-receivers{align-self:stretch}
+}
+.binding-guide .binding-fields label{font-size:15px;color:var(--org-text)}
+@media(max-width:1040px){
+ .account-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .account-login{grid-column:auto;grid-row:auto}
+}
+@media(max-width:590px){
+ .account-profile{grid-template-columns:1fr 1fr;gap:12px}
+ .account-profile>span{grid-area:1/1}
+ .account-profile>div:first-of-type{grid-area:1/1/2/3;padding-left:74px}
+ .account-layout .panel{padding:18px}
+ .account-layout .contact-information form{grid-template-columns:1fr}
+ .account-layout .btn{min-height:44px}
+}

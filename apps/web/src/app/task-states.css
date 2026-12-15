@@ -1,0 +1,53 @@
+/* One set of roles for marks, status buttons, tables and conversations. */
+[data-task-state="todo"] {
+ --task-color:var(--org-taskTodo);
+ --task-on:var(--org-taskTodoText);
+ --task-title:var(--org-taskTodoInk);
+ --task-tint:var(--org-taskTodoSurface);
+ --task-ink:var(--org-taskTodoSurfaceText);
+ --task-body:var(--org-taskTodoBody);
+}
+[data-task-state="in_progress"] {
+ --task-color:var(--org-taskInProgress);
+ --task-on:var(--org-taskInProgressText);
+ --task-title:var(--org-taskInProgressInk);
+ --task-tint:var(--org-taskInProgressSurface);
+ --task-ink:var(--org-taskInProgressSurfaceText);
+ --task-body:var(--org-taskInProgressBody);
+}
+[data-task-state="done"] {
+ --task-color:var(--org-taskDone);
+ --task-on:var(--org-taskDoneText);
+ --task-title:var(--org-taskDoneInk);
+ --task-tint:var(--org-taskDoneSurface);
+ --task-ink:var(--org-taskDoneSurfaceText);
+ --task-body:var(--org-taskDoneBody);
+}
+[data-task-state="not_needed"] {
+ --task-color:var(--org-taskDeferred);
+ --task-on:var(--org-taskDeferredText);
+ --task-title:var(--org-taskDeferredInk);
+ --task-tint:var(--org-taskDeferredSurface);
+ --task-ink:var(--org-taskDeferredSurfaceText);
+ --task-body:var(--org-taskDeferredBody);
+}
+.task-legend i,.event-onsite-table [data-task-state] .agenda-node {background:var(--task-color)}
+.task-state-picker {
+ position:relative;display:inline-flex;align-items:center;gap:5px;
+ min-height:28px;padding:3px 7px;max-width:100%;vertical-align:middle;
+ background:var(--task-tint);color:var(--task-ink);border-radius:var(--design-controlRadius,6px);
+ font-size:12px;font-weight:600;line-height:1.35;
+}
+.task-state-picker i {width:8px;height:8px;flex:none;border-radius:50%;background:var(--task-color)}
+.task-state-picker svg {flex:none}
+.task-state-picker:focus-within {outline:2px solid var(--org-focus);outline-offset:2px}
+.task-state-picker .event-state-editor {
+ position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;
+ opacity:0;padding:0;cursor:pointer;font:inherit;
+}
+.task-state-picker .event-state-editor:disabled {cursor:default;opacity:0}
+.task-state-picker option {color:var(--org-fieldText);background:var(--org-field)}
+@media (forced-colors:active) {
+ .task-state-picker {border:1px solid CanvasText}
+ .task-state-picker i {background:CanvasText}
+}

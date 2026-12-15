@@ -1,0 +1,469 @@
+/* Keep phone rules flat. Some embedded browsers drop nested type selectors and the rules after them.
+   Only the touch shell opts in. Desktop and public workspaces keep their existing layout. */
+
+.app-shell[data-phone] {
+  --left:max(16px,env(safe-area-inset-left));
+  --right:max(16px,env(safe-area-inset-right));
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --toolbar-height:calc(56px + var(--safe-top));
+  --tab-height:calc(64px + var(--safe-bottom));
+  --phone-soft:var(--phone-blend,color-mix(in srgb,var(--org-primary) 9%,var(--org-card)));
+  --phone-radius:var(--design-cardRadius,16px);
+  --phone-line:var(--phone-divider,color-mix(in srgb,var(--org-cardText) 10%,transparent));
+  --tools-space:0px;
+  display:block;min-height:var(--viewport-height)
+}
+.app-shell[data-phone][data-assistant-dock] {--tools-space:46px}
+.app-shell[data-phone]:not(.assistant-shell)>.main-area {
+  padding:calc(var(--toolbar-height) + 14px) var(--right) calc(var(--tab-height) + 22px) var(--left);
+}
+.app-shell[data-phone].assistant-shell .main-area {height:calc(var(--viewport-height) - var(--tab-height));padding-bottom:0}
+.app-shell[data-phone].assistant-shell .aw-header {padding-right:4px}
+.app-shell[data-phone].assistant-shell .is-embedded .aw-panel {max-height:calc(var(--viewport-height) - var(--tab-height) - var(--safe-top))}
+.app-shell[data-phone].assistant-shell .aw-composer-dock {padding-bottom:10px}
+.app-shell[data-phone] :is(button,a,summary,select) {
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.app-shell[data-phone] :is(button,summary,.btn,.phone-tabs a,.phone-user,.phone-shortcuts a) {-webkit-user-select:none;user-select:none}
+.app-shell[data-phone] :is(button,a,summary):active:not(:disabled) {opacity:.73}
+.app-shell[data-phone] :is(input[type=text],input[type=search],input[type=password],input:not([type]),textarea) {font-size:16px}
+.app-shell[data-phone] .page-header:empty {display:none}
+.app-shell[data-phone] .page-header .header-action {flex:1;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap}
+.app-shell[data-phone] .header-action :is(.btn,select) {min-height:44px;font-size:14px}
+.app-shell[data-phone] .header-action .activity-sort {margin-right:auto;min-width:105px}
+.app-shell[data-phone] .page-header {margin:0 0 12px}
+.app-shell[data-phone] .style-actions {top:var(--toolbar-height)}
+.app-shell[data-phone] .panel-head :is(.text-link,.btn) {min-height:40px;display:inline-flex;align-items:center}
+.app-shell[data-phone] .project-heading .project-breadcrumb,
+.app-shell[data-phone] .phone-bar {
+  display:flex;align-items:center;position:fixed;inset:0 0 auto;z-index:18;height:var(--toolbar-height);
+  padding:var(--safe-top) var(--right) 0 var(--left);gap:8px;background:var(--org-card);
+  border-bottom:1px solid var(--phone-line);color:var(--org-primary);margin:0;
+}
+.app-shell[data-phone] .project-heading .project-breadcrumb {padding-right:calc(var(--right) + var(--tools-space));font-size:14px;white-space:nowrap;flex-wrap:nowrap}
+.app-shell[data-phone] .project-breadcrumb a {min-height:44px;line-height:44px;max-width:42%}
+.app-shell[data-phone] .project-breadcrumb [aria-current] {color:var(--org-muted)}
+.app-shell[data-phone] .phone-bar h1 {margin:0;font-size:18px;letter-spacing:0;font-weight:700;color:var(--org-cardText);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.app-shell[data-phone] .phone-back {width:40px;height:44px;margin-left:-9px;display:grid;place-items:center}
+.app-shell[data-phone] .phone-avatar {
+  display:grid;place-items:center;width:36px;height:36px;color:var(--org-primary);background:var(--phone-soft);
+  font-size:15px;font-weight:700;border-radius:50%;position:relative;flex:none;
+}
+.app-shell[data-phone] .phone-avatar::after {content:"";position:absolute;inset:-4px}
+.app-shell[data-phone] .phone-bar>.phone-avatar {margin-left:var(--tools-space)}
+.app-shell[data-phone][data-phone-bar] {--fab-offset:42px}
+/* In landscape this also overrides the tablet rail's dock position. */
+.app-shell[data-phone]:not(.document-workspace)[data-assistant-dock] .assistant-workspace.is-floating {
+  position:fixed;inset:var(--fab-top,calc(var(--safe-top) + 6px)) calc(var(--right) + var(--fab-offset,0px)) auto auto;z-index:21
+}
+.app-shell[data-phone]:not(.document-workspace)[data-assistant-dock] .assistant-workspace.is-floating.is-open {z-index:111}
+.app-shell[data-phone]:not(.document-workspace)[data-assistant-dock] .assistant-workspace.is-floating .aw-panel {inset:var(--toolbar-height) 0 auto;height:calc(var(--viewport-height) - var(--toolbar-height));transform-origin:top right}
+.app-shell[data-phone] .is-floating .aw-fab {width:44px;height:44px;background:none;color:var(--org-primary);box-shadow:none}
+.app-shell[data-phone] .is-floating .aw-panel {
+  position:fixed;width:100%;border-radius:18px 18px 0 0;
+  padding-bottom:var(--safe-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)
+}
+.app-shell[data-phone] .phone-tabs {
+  position:fixed;inset:auto 0 0;display:flex;z-index:20;
+  padding:5px env(safe-area-inset-right) var(--safe-bottom) env(safe-area-inset-left);
+  height:var(--tab-height);border-top:1px solid var(--phone-line);background:var(--org-card);
+  box-shadow:0 -5px 22px var(--phone-shadow,color-mix(in srgb,var(--org-text) 4%,transparent));
+}
+.app-shell[data-phone] .phone-tabs :is(button,a),
+.app-shell[data-phone] .phone-more nav a,
+.app-shell[data-phone] .phone-shortcuts a {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
+  padding:0;gap:2px;font-size:12px;font-weight:500;line-height:1.45;border:0;background:none;
+  flex:1;color:var(--org-muted);text-align:center;text-decoration:none;
+}
+.app-shell[data-phone] .phone-tabs :is(button,a)>span {position:relative;width:min(52px,96%);height:30px;display:grid;place-items:center;border-radius:18px}
+.app-shell[data-phone] .phone-tabs [aria-current] {font-weight:700;color:var(--org-primary)}
+.app-shell[data-phone] .phone-tabs [aria-current]>span {background:var(--phone-soft)}
+.app-shell[data-phone] .phone-tabs b {position:absolute;top:-2px;left:60%;min-width:17px;height:17px;border-radius:12px;padding:0 4px;background:var(--org-danger);color:var(--org-dangerSurface);font:600 11px/17px system-ui}
+.app-shell[data-phone] .phone-more {
+  position:fixed;inset:auto 0 0;padding:0;border:none;margin:0;max-width:none;width:100%;max-height:calc(var(--viewport-height) * 0.92);
+  background:var(--org-card);color:var(--org-cardText);border-radius:24px 24px 0 0;overscroll-behavior:contain;
+}
+.app-shell[data-phone] .phone-more::backdrop {background:rgb(12 22 35/.44)}
+.app-shell[data-phone] .phone-more>div:not(.phone-grip) {padding:0 var(--right) calc(var(--safe-bottom) + 16px) var(--left)}
+.app-shell[data-phone] .phone-more header {display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:6px 0}
+.app-shell[data-phone] .phone-more button {border:none;color:inherit;background:none;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+.app-shell[data-phone] .phone-more nav,
+.app-shell[data-phone] .phone-shortcuts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;padding:18px 0}
+.app-shell[data-phone] .phone-more nav a,
+.app-shell[data-phone] .phone-shortcuts a {color:var(--org-cardText);gap:7px;overflow-wrap:anywhere}
+.app-shell[data-phone] .phone-more nav a>span,
+.app-shell[data-phone] .phone-shortcuts svg {display:grid;place-items:center;background:var(--phone-soft);color:var(--org-primary);border-radius:14px;width:44px;height:44px}
+.app-shell[data-phone] .phone-shortcuts {display:flex;flex-wrap:wrap;gap:14px 6px;padding:16px 0 18px}
+.app-shell[data-phone] .phone-shortcuts[data-many] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.app-shell[data-phone] .phone-shortcuts svg {padding:11px;background:var(--org-card);border:1px solid var(--phone-line)}
+.app-shell[data-phone] .phone-shortcuts a {color:var(--org-pageText)}
+.app-shell[data-phone] .phone-user {display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--phone-radius);background:var(--org-subtle);color:var(--org-cardText)}
+.app-shell[data-phone] .phone-user>span+span {flex:1;min-width:0;overflow-wrap:anywhere}
+.app-shell[data-phone] .phone-user small {display:block;color:var(--org-muted);margin-top:3px}
+.app-shell[data-phone] .phone-more .phone-logout {width:100%;font-size:14px;border-top:1px solid var(--phone-line);color:var(--org-muted);padding-top:14px}
+.app-shell[data-phone] .phone-day {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:var(--phone-radius);color:var(--org-cardText);
+  background:linear-gradient(120deg,var(--phone-soft),var(--org-card) 40%,var(--phone-day-end,color-mix(in srgb,var(--org-primary) 20%,var(--org-card))));
+  border:1px solid var(--phone-line);
+}
+.app-shell[data-phone] .phone-hills {position:absolute;right:0;top:0;width:min(61%,235px);height:118px;color:var(--org-primary);z-index:-1}
+.app-shell[data-phone] .phone-greeting,
+.app-shell[data-phone] .phone-date {display:flex;align-items:center;gap:8px;padding:0 16px}
+.app-shell[data-phone] .phone-greeting {padding-top:12px;justify-content:space-between;font-size:14px;color:var(--org-muted)}
+.app-shell[data-phone] .phone-greeting>span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app-shell[data-phone] .phone-day button,
+.app-shell[data-phone] .phone-segments button {border:0;color:var(--org-primary);background:transparent;padding:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px}
+.app-shell[data-phone] .phone-greeting button,
+.app-shell[data-phone] .phone-date button {
+  position:relative;flex:none;font-size:13px;font-weight:600;padding:0 11px;min-height:34px;
+  border-radius:22px;background:var(--org-card);border:1px solid var(--phone-line);
+}
+.app-shell[data-phone] .phone-greeting button:after,
+.app-shell[data-phone] .phone-date button:after {content:"";position:absolute;inset:-5px 0}
+.app-shell[data-phone] .phone-date {margin:4px 0 14px;font-size:15px;min-height:42px}
+.app-shell[data-phone] .phone-date strong {font-size:28px;line-height:1.3;letter-spacing:-.025em}
+.app-shell[data-phone] .phone-date span {font-weight:600}
+.app-shell[data-phone] .phone-week {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:9px 6px 6px;
+  background:var(--org-card);touch-action:pan-y pinch-zoom;
+}
+.app-shell[data-phone] .phone-week button {flex-direction:column;gap:4px;font-size:12px;min-height:66px;line-height:1.25;color:var(--org-muted);touch-action:pan-y pinch-zoom}
+.app-shell[data-phone] .phone-week strong {font-size:16px;color:var(--org-cardText);padding:6px 0;min-width:32px;border-radius:50%}
+.app-shell[data-phone] .phone-week [aria-current] strong {color:var(--org-primary);background:var(--phone-soft)}
+.app-shell[data-phone] .phone-week button[aria-pressed=true] {color:var(--org-primary);font-weight:700}
+.app-shell[data-phone] .phone-week [aria-pressed=true] strong {color:var(--org-buttonText);background:var(--org-button)}
+.app-shell[data-phone] .phone-marks {display:flex;align-items:center;justify-content:center;gap:3px;height:6px}
+.app-shell[data-phone] .phone-marks i {width:6px;height:6px;border-radius:50%;background:var(--task-color,var(--org-primary))}
+.app-shell[data-phone] .phone-agenda {background:var(--org-card);padding:0 16px 14px}
+.app-shell[data-phone] .phone-agenda header {display:flex;align-items:center;border-top:1px solid var(--phone-line)}
+.app-shell[data-phone] .phone-agenda header button {width:44px}
+.app-shell[data-phone] .phone-agenda header button:last-child {margin-right:-10px}
+.app-shell[data-phone] .phone-agenda h2 {font-size:16px;flex:1;margin:0}
+.app-shell[data-phone] .phone-agenda small {font-size:12px;margin-left:8px;color:var(--org-muted);font-weight:500}
+.app-shell[data-phone] .phone-agenda p {display:flex;align-items:center;gap:8px;color:var(--org-muted);font-size:14px;margin:4px 0 10px}
+.app-shell[data-phone] .phone-agenda a,
+.app-shell[data-phone] .phone-agenda summary {display:flex;align-items:center;gap:10px;min-height:46px;font-size:14px;overflow-wrap:anywhere;color:var(--org-cardText)}
+.app-shell[data-phone] .phone-agenda a>span {flex:1;border-left:3px solid var(--task-color,var(--org-primary));padding-left:12px;font-weight:600}
+.app-shell[data-phone] .phone-agenda time {min-width:44px;color:var(--org-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.app-shell[data-phone] .phone-agenda a small {display:block;margin:3px 0 0}
+.app-shell[data-phone] .phone-agenda svg {flex:none;color:var(--org-muted)}
+.app-shell[data-phone] .phone-agenda summary {list-style:none;min-height:44px;border-radius:var(--design-controlRadius);background:var(--org-subtle);font-size:13px;padding:0 12px}
+.app-shell[data-phone] .phone-agenda summary::-webkit-details-marker {display:none}
+.app-shell[data-phone] .phone-agenda details {margin-top:8px}
+.app-shell[data-phone] .phone-agenda details a {justify-content:space-between;padding:6px 10px}
+.app-shell[data-phone] .phone-agenda details svg:last-child {margin-left:auto}
+.app-shell[data-phone] .phone-agenda details[open] summary svg:last-child {transform:rotate(90deg)}
+.app-shell[data-phone] .phone-day+.home-lower {margin-top:16px}
+.app-shell[data-phone] .home-lower {gap:14px}
+.app-shell[data-phone] .home-lower .panel {padding:14px 16px}
+.app-shell[data-phone] .home-lower .eyebrow {display:none}
+.app-shell[data-phone] .panel-head h3 {font-size:17px}
+.app-shell[data-phone] .home-lower .empty {min-height:0;padding:18px 0;font-size:14px}
+.app-shell[data-phone] .home-lower .empty-icon {display:none}
+
+html:has(.phone-more[open]) {overflow:hidden}
+
+html:has(.app-shell[data-phone]) {
+  scroll-padding-top:calc(68px + env(safe-area-inset-top));
+  scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))
+}
+
+/* Search stays visible while secondary controls retain their original form state. */
+.app-shell[data-phone] .directory-filters {padding:0;border:0;background:none;box-shadow:none}
+.app-shell[data-phone] .directory-filters:has(.phone-filter[aria-expanded=false]) .panel-head {display:none}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel] {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end;
+  background:none;padding:0;border:none;box-shadow:none;margin:0 0 16px
+}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>label {min-width:0}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel] :is(select,input,.btn) {width:100%;min-width:0;min-height:44px}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>.phone-filter {
+  display:flex;justify-content:center;align-items:center;gap:5px;min-width:80px;
+  height:44px;padding:0 10px;color:var(--org-primary);font-size:14px;font-weight:600;
+  border:1px solid var(--phone-line);border-radius:12px;background:var(--org-card);
+  grid-area:1/2;justify-self:end;z-index:1
+}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>.phone-filter[aria-expanded=true] {background:var(--phone-soft)}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>:is(.project-search,.search-field,.documents-search,label[data-filter-search]) {
+  grid-column:1/-1;grid-row:1;min-width:0;max-width:none;width:auto;
+  margin:0 98px 0 0;align-self:center;gap:0;font-size:0;padding-right:0
+}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>:is(.project-search,.search-field,.documents-search,label[data-filter-search]) input {font-size:16px;background:var(--org-card);border-radius:12px}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>.documents-search {height:44px;gap:5px;background:var(--org-card);border-radius:12px}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>.project-search+.btn {grid-area:auto/1/auto/-1}
+.app-shell[data-phone] :is(.project-filters,.filter-grid,.library-filters,.documents-filters)[data-filter-panel]>.phone-filter[aria-expanded=false] ~ :not(.phone-filter,.project-search,.search-field,.documents-search,label[data-filter-search]) {display:none}
+.app-shell[data-phone] .phone-segments {
+  display:flex;gap:4px;align-items:stretch;padding:3px;background:var(--phone-line);
+  border-radius:14px;margin:0 0 16px;overflow-x:auto
+}
+.app-shell[data-phone] .phone-segments button {
+  flex:1 0 auto;min-height:42px;display:flex;gap:6px;align-items:center;justify-content:center;
+  font-size:14px;color:var(--org-muted);background:none;border:none;border-radius:11px;
+}
+.app-shell[data-phone] .phone-segments button[aria-pressed=true] {background:var(--org-card);color:var(--org-primary);font-weight:700}
+.app-shell[data-phone] .project-group {margin-top:0}
+.app-shell[data-phone] .project-grid {gap:10px}
+.app-shell[data-phone] .project-grid .project-card {min-height:0;padding:0}
+.app-shell[data-phone] .project-card .project-card-main {flex:1;min-height:0;padding:17px}
+.app-shell[data-phone] .project-card-main h4 {font-size:17px;line-height:1.45}
+.app-shell[data-phone] .project-card .project-card-actions {margin:0 16px;padding:8px 0}
+.app-shell[data-phone] .project-card-actions :is(a,button),
+.app-shell[data-phone] .workspace-dialog .btn,
+.app-shell[data-phone] .form-stack :is(input:not([type=checkbox],[type=radio]),select,.btn) {min-height:44px}
+.app-shell[data-phone] .project-heading {display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0 0 16px}
+.app-shell[data-phone] .project-heading .project-heading-title {order:-1;margin:0}
+.app-shell[data-phone] .project-heading-title h1 {font-size:21px;line-height:1.42}
+.app-shell[data-phone] .project-heading .project-heading-actions {
+  display:flex;flex-wrap:wrap;gap:8px;margin:0
+}
+.app-shell[data-phone] .project-heading .project-heading-actions>:is(button,a) {flex:1 0 auto;min-height:44px;padding:0 10px;font-size:14px;justify-content:center}
+.app-shell[data-phone] .project-heading .project-heading-actions>.phone-tools {
+  display:none;order:1;align-items:center;gap:4px;background:var(--org-card);
+  color:var(--org-primary);border:1px solid var(--phone-line);border-radius:var(--design-controlRadius,10px)
+}
+.app-shell[data-phone] .project-heading .project-heading-actions>.phone-tools:nth-last-child(n+4) {display:inline-flex}
+.app-shell[data-phone] .project-heading .project-heading-actions>.phone-tools[aria-expanded=false] ~ :is(button,a):nth-child(n+4) {display:none}
+.app-shell[data-phone] .project-heading .project-heading-actions>.phone-tools[aria-expanded=true] svg {rotate:180deg}
+.app-shell[data-phone] .project-task .task-mark,
+.app-shell[data-phone] .project-add-task i {min-width:42px;min-height:42px}
+.app-shell[data-phone] .project-task,
+.app-shell[data-phone] .project-add-task {padding-block:5px}
+.app-shell[data-phone] .navigation-cards {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px
+}
+.app-shell[data-phone] .navigation-cards .navigation-card {
+  min-height:0;display:grid;grid-template-columns:46px minmax(0,1fr) 18px;
+  gap:4px 12px;align-items:center;padding:18px 14px;
+}
+.app-shell[data-phone] .navigation-cards .navigation-card>svg:first-child {
+  grid-area:1/1/3/2;background:var(--phone-soft);width:46px;height:46px;padding:11px;border-radius:14px
+}
+.app-shell[data-phone] .navigation-cards h2,
+.app-shell[data-phone] .navigation-cards p {min-width:0;overflow-wrap:anywhere;margin:0;line-height:1.5}
+.app-shell[data-phone] .navigation-cards h2 {grid-area:1/2;font-size:16px}
+.app-shell[data-phone] .navigation-cards p {grid-area:2/2;font-size:13px}
+.app-shell[data-phone] .navigation-cards .navigation-card-arrow {position:static;grid-area:1/3/3/4;rotate:45deg}
+.app-shell[data-phone] .library-tabs {flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}
+.app-shell[data-phone] .library-tabs a {flex:none;min-height:44px;display:flex;align-items:center}
+.app-shell[data-phone] .workspace-overlay:not([hidden]) {
+  padding:0;place-items:end center;--bottom-gap:0px;--top-gap:calc(12px + var(--safe-top))
+}
+.app-shell[data-phone] .workspace-overlay:not([hidden])>.workspace-dialog {
+  width:100%;max-height:calc(var(--viewport-height) - var(--top-gap));border-radius:22px 22px 0 0;
+  padding-inline:var(--left) var(--right);padding-bottom:calc(20px + var(--safe-bottom))
+}
+.app-shell[data-phone] .workspace-overlay:not([hidden])>.workspace-dialog>header>.icon-button {width:44px;height:44px}
+.app-shell[data-phone] .task-dialog .task-header-main .task-status-dot {position:relative;width:34px;height:34px}
+.app-shell[data-phone] .task-status-dot::before {content:"";position:absolute;inset:-4px}
+.app-shell[data-phone] .task-dialog .task-header-main .task-status-dots {gap:10px}
+
+:is(.app-shell[data-phone],.phone-people-sheet) .phone-grip {
+  flex:none;display:grid;place-items:center;width:min(160px,60%);height:30px;
+  margin:0 auto;touch-action:none;user-select:none;cursor:grab;
+}
+:is(.app-shell[data-phone],.phone-people-sheet) .phone-grip::after {
+  content:"";width:40px;height:5px;border-radius:6px;
+  background:var(--phone-grip-color,color-mix(in srgb,var(--org-muted) 36%,transparent))
+}
+:is(.app-shell[data-phone],.phone-people-sheet) .workspace-overlay>.workspace-dialog[role=dialog] {padding-top:0}
+:is(.app-shell[data-phone],.phone-people-sheet) :is(.workspace-dialog,.phone-more)[style*="--sheet-drag"] {transform:translateY(var(--sheet-drag));transition:none}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-motion=on]:is([data-motion-level=standard],[data-motion-level=full]) .app-shell[data-phone]
+  :is(.phone-more[open],.workspace-overlay:not([hidden])>.workspace-dialog) {
+    transition:translate .24s cubic-bezier(.2,.75,.25,1),opacity .18s ease-out;
+  }
+  /* Gate cached @starting-style rules past the Chromium 119 renderer crash. */
+  @supports (transition-behavior:allow-discrete) and (color:light-dark(black,white)) {
+   @starting-style {
+    :root[data-motion=on]:is([data-motion-level=standard],[data-motion-level=full]) .app-shell[data-phone]
+    :is(.phone-more[open],.workspace-overlay:not([hidden])>.workspace-dialog) {translate:0 32px;opacity:0}
+   }
+  }
+}
+
+@media (max-height:500px) {
+  .app-shell[data-phone] {
+    --toolbar-height:calc(46px + var(--safe-top));
+    --tab-height:calc(49px + var(--safe-bottom));
+    --fab-top:var(--safe-top)
+  }
+  .app-shell[data-phone] .phone-tabs :is(button,a) {flex-direction:row;gap:6px}
+  .app-shell[data-phone] .phone-tabs {padding-top:0}
+}
+
+.app-shell[data-phone] .aw-key-hint {display:none}
+.app-shell[data-phone] .aw-composer-label {flex:1;font-size:12px}
+.app-shell[data-phone] .aw-composer-toolbar button {width:44px;height:44px;flex-shrink:0;border-radius:14px}
+.app-shell[data-phone] .aw-suggestions {width:min(100%,330px)}
+.app-shell[data-phone] .aw-suggestions button {
+  width:100%;min-height:44px;justify-content:space-between;
+  font-size:14px;padding:8px 14px;border-radius:12px;color:var(--org-text)
+}
+.app-shell[data-phone] .aw-welcome {padding-block:16px;flex-shrink:0}
+.app-shell[data-phone] .aw-welcome p {margin-bottom:18px}
+.app-shell[data-phone] .aw-transcript-inner {padding-block:12px}
+.app-shell[data-phone] .aw-header button {min-height:44px}
+
+@media (max-height:700px) {
+  .app-shell[data-phone] .aw-welcome-art,
+  .app-shell[data-phone] .aw-eyebrow {display:none}
+  .app-shell[data-phone] .aw-welcome {padding-block:4px}
+}
+
+@media (max-height:500px) {
+  .app-shell[data-phone] .aw-welcome p,
+  .app-shell[data-phone] .aw-footnote {display:none}
+  .app-shell[data-phone] .aw-welcome {padding:0;min-height:fit-content}
+  .app-shell[data-phone] .aw-welcome h1 {font-size:18px;margin-bottom:8px}
+  .app-shell[data-phone] .aw-suggestions {width:100%}
+  .app-shell[data-phone] .aw-suggestions button {width:auto;font-size:13px;padding:6px 10px}
+  .app-shell[data-phone] .aw-composer-dock {padding-block:4px}
+  .app-shell[data-phone] .aw-composer {padding:6px 10px}
+  .app-shell[data-phone] .aw-composer-toolbar {margin-top:2px}
+  .app-shell[data-phone] .aw-composer textarea {min-height:32px;max-height:calc(var(--viewport-height) * 0.24)}
+}
+
+@media (max-height:360px) {
+  .app-shell[data-phone] .aw-welcome h1 {display:none}
+}
+
+/* The owner selector is shared by task sheets, progress rows and reminders. */
+
+.app-shell[data-phone] .phone-owners {
+  display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;min-height:44px;
+  color:var(--org-primary);background:none;border:none;padding:0;font-size:14px;
+  line-height:1.45;text-align:left;touch-action:manipulation
+}
+.app-shell[data-phone] .phone-owners svg {flex:none}
+.app-shell[data-phone] .phone-owners span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app-shell[data-phone] .phone-owners.readonly {flex-wrap:wrap;gap:4px 8px;color:var(--org-muted)}
+.app-shell[data-phone] .phone-owners.readonly a {display:inline-flex;align-items:center;min-height:44px}
+.app-shell[data-phone] .task-dialog .task-dialog-header {gap:2px}
+.app-shell[data-phone] .task-dialog-header>.phone-owners {flex-basis:100%}
+.app-shell[data-phone] button.phone-owners:active,
+.app-shell[data-phone] .phone-add-note:active {background:var(--phone-soft);border-radius:10px}
+.app-shell[data-phone] .task-dialog-header>.phone-owners span {overflow-wrap:anywhere;white-space:normal}
+.app-shell[data-phone] .task-dialog .task-header-main {min-height:44px}
+.app-shell[data-phone] .task-dialog>header:has(.phone-owners) {margin-bottom:0}
+.app-shell[data-phone] .event-section[data-motion-entry=task-progress] .event-section-heading {margin-bottom:8px}
+.app-shell[data-phone] .event-section[data-motion-entry=task-progress] .event-section-heading label {min-height:44px}
+.app-shell[data-phone] .event-table-scroll .event-progress-table {
+  display:block;min-width:0;width:100%
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.app-shell[data-phone] .event-table-scroll .event-progress-table tbody,
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-group-heading {display:block}
+.app-shell[data-phone] .event-table-scroll .event-progress-table tbody tr:not(.event-task-group-heading) {
+  display:grid;grid-template-columns:minmax(0,1fr) 44px max-content;align-items:center;
+  gap:0 6px;padding:7px 2px;border-bottom:1px solid var(--phone-line)
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table tbody tr:last-child {border-bottom:0}
+.app-shell[data-phone] .event-table-scroll .event-progress-table tbody tr :is(th,td) {display:block;width:auto;min-width:0;padding:0;border:0}
+.app-shell[data-phone] .event-table-scroll .event-progress-table tbody tr th.onsite-node-cell {grid-area:1/1/2/3;padding:0}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .onsite-node-cell::before,
+.app-shell[data-phone] .event-table-scroll .event-progress-table .agenda-node,
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-deadline::before {display:none}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .onsite-task-name {
+  width:100%;font-size:16px;font-weight:600;line-height:1.4;min-height:44px;
+  color:var(--org-cardText);text-decoration:none
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-group-heading th:first-child {
+  margin-top:8px;padding:4px 10px;text-align:left;border-radius:var(--design-controlRadius)
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-progress {grid-area:1/3;text-align:right}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .task-state-picker {
+  min-height:30px;min-width:78px;justify-content:center;padding:4px 9px;
+  font-size:13px;border-radius:18px
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .task-state-picker select {height:44px;inset:-7px 0 auto;font-size:16px}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-owners {grid-area:2/1/3/3;overflow-wrap:anywhere}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-owners .phone-owners {width:100%}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-description[data-note-action] ~ .event-task-owners {grid-column:1}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-description {grid-area:3/1/auto/-1;text-align:left}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-description[data-note-action] {grid-area:2/2}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-description:empty {display:none}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-description .event-cell-editor {
+  min-height:44px;width:100%;max-width:100%;font-size:16px;line-height:1.55;
+  border:0;background:var(--org-subtle);border-radius:8px;margin:2px 0 6px;
+  padding:9px 10px!important;color:var(--org-text)
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .phone-add-note {
+  width:44px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  font-size:14px;background:none;color:var(--org-muted);border:0;padding:0;margin:0
+}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-deadline {grid-area:2/3}
+.app-shell[data-phone] .event-table-scroll .event-progress-table .event-task-progress:has(.error-box) {max-width:100px;white-space:normal}
+
+/* This overlay is portalled to body so it can also open inside another sheet. */
+
+.workspace-overlay[data-dialog~="phone-people-sheet"] {
+  z-index:1210;place-items:end center;padding:0;grid-template-columns:minmax(0,1fr)
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet {
+  width:100%;max-height:calc(var(--viewport-height) - max(12px,env(safe-area-inset-top)));
+  padding:0 max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  border-radius:24px 24px 0 0;overscroll-behavior:contain;--phone-line:var(--phone-sheet-line,color-mix(in srgb,var(--org-text) 12%,transparent))
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet[style*="--sheet-drag"] {transform:translateY(var(--sheet-drag));transition:none}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet>header {margin:0 0 8px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet h2 {font-size:18px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet button,
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet a,
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .check-inline {touch-action:manipulation}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet button,
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .check-inline {min-height:44px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .icon-button {width:44px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .task-assignee-panel {gap:8px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-people-search {display:flex;gap:10px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-people-search input {min-width:0;flex:1;font-size:16px;height:44px;border-radius:12px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-people-search button {
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;
+  border:0;background:var(--org-subtle);color:var(--org-primary);border-radius:12px;padding:0 12px
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .assignee-filter-area {max-height:calc(var(--viewport-height) * 0.25);overflow-y:auto;overscroll-behavior:contain}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .check-inline {font-size:14px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .check-inline input {width:19px;height:19px;flex:none;accent-color:var(--org-primary)}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-selected {
+  min-width:0;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-selected>span {
+  display:inline-flex;align-items:center;flex:none;border-radius:24px;background:var(--org-subtle);
+  font-size:14px;color:var(--org-text);padding-left:14px;min-height:44px
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-selected a {display:inline-flex;align-items:center;min-height:44px;color:var(--org-primary)}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-selected>span>:only-child {padding-right:14px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .phone-selected button {width:44px;display:grid;place-items:center;background:none;color:var(--org-muted);border:0}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .assignee-list-caption {align-items:center;font-size:14px;margin-bottom:-6px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .assignee-list-caption button {font-size:14px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options {
+  display:block;padding:0;border:none;border-radius:0;max-height:calc(var(--viewport-height) * 0.42)
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options>label {
+  display:flex;flex-wrap:nowrap;gap:12px;min-height:60px;margin:0;padding:9px 8px;
+  border-bottom:1px solid var(--phone-line);background:none;border-radius:0
+}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options label[data-selected] {background:var(--phone-selected,color-mix(in srgb,var(--org-primary) 8%,transparent));border-radius:10px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options input {order:1}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options .assignee-person {flex:1;min-width:0;overflow-wrap:anywhere}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options strong {font-size:16px;font-weight:600}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .picker-options small {font-size:13px;margin-top:3px}
+.workspace-overlay[data-dialog~="phone-people-sheet"] .phone-people-sheet .btn {position:sticky;bottom:0;width:100%;min-height:48px;font-size:16px;border-radius:14px}
+
+@media (min-height:600px) {
+  .workspace-overlay>.phone-people-sheet.workspace-dialog {
+    display:flex;flex-direction:column;overflow:hidden
+  }
+  .workspace-overlay>.phone-people-sheet.workspace-dialog>header {flex:none}
+  .workspace-overlay>.phone-people-sheet.workspace-dialog .task-assignee-panel {min-height:0}
+  .workspace-overlay>.phone-people-sheet.workspace-dialog .task-assignee-panel>:not(.picker-options) {flex:none}
+  .workspace-overlay>.phone-people-sheet.workspace-dialog .assignee-filter-area {max-height:calc(var(--viewport-height) * 0.2)}
+  .workspace-overlay>.phone-people-sheet.workspace-dialog .picker-options {height:calc(var(--viewport-height) * 0.42);min-height:0;overscroll-behavior:contain}
+}
+
+@supports not (rotate:45deg) {
+  .app-shell[data-phone] .navigation-cards .navigation-card-arrow {transform:rotate(45deg)}
+  .app-shell[data-phone] .project-heading-actions>.phone-tools[aria-expanded=true] svg {transform:rotate(180deg)}
+}

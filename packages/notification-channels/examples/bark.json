@@ -1,0 +1,28 @@
+{
+  "format": "org-os-notification-v1",
+  "id": "bark",
+  "version": 1,
+  "name": "Bark",
+  "endpoint": "https://api.day.app/push",
+  "auth": {
+    "type": "none"
+  },
+  "admin_guide": "该示例连接 Bark 公共服务，无需填写应用凭证。请先确认团队同意使用该服务。成员需在 iPhone 上安装 Bark 并允许通知。自建服务请使用独立插件 ID 和对应域名。",
+  "recipient_label": "设备密钥",
+  "guide": "打开 Bark，复制首页示例链接中域名后第一段设备密钥。请只填写你自己的密钥，妥善保管，不要粘贴整条链接。",
+  "verification": {
+    "device_key": "{{recipient}}",
+    "title": "Org OS 绑定确认",
+    "body": "确认码为 {{code}}，10 分钟内有效，请勿转发。"
+  },
+  "notification": {
+    "device_key": "{{recipient}}",
+    "title": "{{title}}",
+    "body": "你有一条新的待办，请打开工作台查看。",
+    "url": "{{url}}"
+  },
+  "success": {
+    "field": "code",
+    "equals": 200
+  }
+}

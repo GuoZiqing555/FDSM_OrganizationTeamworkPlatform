@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: ./scripts/rebuild-ubuntu.sh
+      - run: node scripts/ubuntu-deployment-smoke.mjs
+      - run: npm run check:architecture
+      - run: npm run test:update
+      - run: npm test
+      - run: npm run test --workspace @org-os/web
+      - run: npm run test:e2e
+      - run: node scripts/ai-entry-e2e.mjs
+      - run: npm run test:recovery
+      - run: node scripts/web-smoke.mjs
+      - run: node scripts/ai-offline-smoke.mjs
+      - run: node scripts/showcase-e2e.mjs

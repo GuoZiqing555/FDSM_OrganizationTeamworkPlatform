@@ -1,0 +1,125 @@
+import {configureTestOrganization} from './test-organization.mjs';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+const dir=await fs.mkdtemp(path.join(os.tmpdir(),'directory-e2e-'));
+const port=5700+Math.floor(Math.random()*200),base=`http://127.0.0.1:${port}/api`;
+const server=spawn(process.execPath,['apps/api/dist/main.js'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,NODE_ENV:'test',BOOTSTRAP_ADMIN_PASSWORD:'admin12345',DATABASE_URL:'',AI_API_KEY:'',OPENAI_API_KEY:'',S3_BUCKET:'',VIRUS_SCAN_COMMAND:''},stdio:['ignore','pipe','pipe']});
+let logs='',count=0;server.stdout.on('data',v=>logs+=v);server.stderr.on('data',v=>logs+=v);
+const eq=(a,b)=>{assert.deepEqual(a,b);count++;};
+async function req(token,route,body,method=body===undefined?'GET':'POST',status){
+ const response=await fetch(base+'/'+route,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+ const data=await response.json();if(status)eq(response.status,status);else assert.ok(response.ok,route+': '+JSON.stringify(data));return data;
+}
+try{
+ for(let i=0;i<160;i++){if(server.exitCode!==null)throw Error(logs);try{if((await fetch(base+'/health')).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}
+ const admin=(await req('','auth/login',{username:'admin',password:'admin12345'})).token;
+ const configure=(path,options)=>req(admin,path,options?.body,options?.method);
+ for(const term of [{semester_year:2024,semester_season:'spring'},{semester_year:2026,semester_season:'autumn'},undefined])await configureTestOrganization(configure,term);
+ const user=await req(admin,'people',{username:'member',password:'testPassword123',identity:'干事',display_name:'小林',org_unit:'培训部'});
+ const member=(await req('','auth/login',{username:'member',password:'testPassword123'})).token;
+ let detail=await req(admin,'directory/'+user.id);eq(detail.display_name,'小林');eq(detail.appointments.length,1);eq(detail.org_unit,'培训部');
+ const current=detail.appointments[0];
+ const contact={student_no:'00202601001',wechat:'only-authorized-wechat',phone:'13812345678'};
+ eq((await req(member,'me/contacts')).version,0);
+ eq((await req(member,'me/contacts',{...contact,expected_version:0},'PATCH')).version,1);
+ eq((await req(admin,`directory/${user.id}/contacts`)).wechat,contact.wechat);
+ await req('',`directory/${user.id}/contacts`,undefined,'GET',401);
+ eq((await req(admin,'directory/'+user.id)).can_view_contacts,true);
+ eq((await req(member,'directory/'+user.id)).can_view_contacts,true);
+ const teacher=await req(admin,'people',{display_name:'联系方式指导老师',identity:'指导老师',org_unit:'秘书团&指导老师'});
+ const teacherToken=(await req('','auth/login',{username:teacher.username,password:'12345'})).token;
+ eq((await req(teacherToken,`directory/${user.id}/contacts`)).wechat,contact.wechat);
+ eq((await req(teacherToken,'directory/'+user.id)).can_view_contacts,true);
+ for(const route of ['directory/'+user.id,'people/profiles/'+detail.id,'directory','people','admin/audit']){
+  const publicData=JSON.stringify(await req(admin,route));for(const value of Object.values(contact))eq(publicData.includes(value),false);
+ }
+
+ const appointments=[{semester_year:2024,semester_season:'spring',department:'培训部',position:'干事'},{semester_year:2026,semester_season:'autumn',department:'培训部',position:'部长'}];
+ await req(admin,'directory/'+user.id+'/appointments',{expected_version:detail.version,appointments},'PATCH');
+ await req(admin,'directory/'+user.id+'/appointments',{expected_version:detail.version,appointments},'PATCH',409);
+ detail=await req(admin,'directory/'+user.id);eq(detail.appointments.length,2);eq(detail.appointments[0].position,'部长');
+ await req(member,'directory/'+user.id+'/appointments',{expected_version:detail.version,appointments:[]},'PATCH',403);
+ const list=qs=>req(admin,'directory?'+new URLSearchParams(qs));
+ eq((await list({semester_year:2024,semester_season:'spring',department:'培训部',identity:'干事'})).some(p=>p.id===user.id),true);
+ eq((await list({semester_year:2024,semester_season:'spring',department:'培训部',identity:'部长'})).some(p=>p.id===user.id),false);
+ eq((await list({semester_year:2026,semester_season:'autumn',department:'培训部',identity:'部长',search:'小林'})).length,1);
+ await req(admin,'directory/'+user.id+'/profile-tags',{expected_version:detail.version,tags:['摄影师','志愿者']},'PATCH');
+ eq((await list({tag:'志愿者'})).some(p=>p.id===user.id),true);
+ const profile=await req(admin,'people/profiles',{display_name:'无账号志愿者',tags:['志愿者']});
+ eq((await list({tag:'志愿者'})).some(p=>p.person_id===profile.id),false);
+ eq((await req(admin,'directory')).some(p=>p.id===profile.id),false);
+ const project=await req(admin,'projects',{name:'学期测试',owner_org_unit:'培训部',semester_year:2026,semester_season:'autumn'});
+ let p=await req(admin,'projects/'+project.id);assert.ok(p.owner_department_term_id);const firstDepartmentTerm=p.owner_department_term_id;
+ eq((await list({project:p.id})).some(x=>x.id===user.id),true);
+ eq((await req(member,'projects')).find(x=>x.id===p.id).is_related,true);
+ await req(admin,'projects/'+p.id,{expected_version:p.version,semester_year:2025},'PATCH');p=await req(admin,'projects/'+p.id);assert.notEqual(p.owner_department_term_id,firstDepartmentTerm);count++;
+ eq((await list({project:p.id})).some(x=>x.id===user.id),false);eq((await req(member,'projects')).find(x=>x.id===p.id).is_related,false);
+ const event=await req(admin,'projects/'+p.id+'/events',{canonical_name:'测试活动'});
+ await req(admin,'tasks',{project_id:p.id,event_id:event.id,title:'文字记录',template_key:'note',workspace:{assignee_ids:[user.id]}});
+ eq((await list({project:p.id})).some(x=>x.id===user.id),true);
+ const tagsDetail=await req(admin,'directory/'+user.id);eq(tagsDetail.tags.map(t=>t.name).sort(),['志愿者','摄影师'].sort());
+ await req(admin,'directory/'+user.id+'/appointments',{expected_version:tagsDetail.version,appointments:[{...current,position:'干事'},{...current,position:'干事'}]},'PATCH',400);
+ const text=await fs.readFile('apps/web/src/app/notifications/page.tsx','utf8');eq(text.includes('全部已读'),true);eq(/\?{3,}/.test(text),false);
+ // Same real names are independent people. A login name must be unique, and
+ // changing it must not change the stable ID, assignments or appointments.
+ const firstPerson=await req(admin,'people',{display_name:'同名测试',identity:'干事',org_unit:'培训部'});
+ eq(firstPerson.username,'同名测试');
+ const duplicate=await req(admin,'people',{display_name:'同名测试',role:'staff'},'POST',409);
+ assert.match(duplicate.message,/实名可以重复/);count++;
+ const second=await req(admin,'people',{display_name:'同名测试',username:'培训同事',identity:'干事',org_unit:'培训部'});
+ eq(second.display_name,firstPerson.display_name);assert.notEqual(firstPerson.id,second.id);count++;
+ const twins=await list({search:'同名测试'});eq(twins.length,2);assert.notEqual(twins[0].person_id,twins[1].person_id);count++;
+ const allAccounts=await req(admin,'people');
+ const paged=[];
+ for(let offset=0;offset<allAccounts.length;offset+=2)paged.push(...await req(admin,`people?limit=2&offset=${offset}`));
+ eq(paged.map(x=>x.id),allAccounts.map(x=>x.id));
+ eq((await req(admin,`people?limit=2&offset=${allAccounts.length}`)).length,0);
+ const userLogin=await req('','auth/login',{username:firstPerson.username,password:'12345'});
+ const firstPersonDetail=await req(admin,'directory/'+firstPerson.id);
+ const assigned=await req(admin,'tasks',{project_id:p.id,event_id:event.id,title:'同名分工',template_key:'note',workspace:{assignee_ids:[firstPerson.id]}});
+ await req(userLogin.token,'me/username',{username:second.username},'PATCH',409);
+ await req(userLogin.token,'me/username',{username:'   '},'PATCH',400);
+ await req(userLogin.token,'me/username',{username:{bad:'value'}},'PATCH',400);
+ await req(userLogin.token,'me/username',{username:'名字\n换行'},'PATCH',400);
+ await req(userLogin.token,'me/username',{username:'同'.repeat(81)},'PATCH',400);
+ await req('','me/username',{username:'未登录修改'},'PATCH',401);
+ // A body-supplied ID cannot change another user's login.
+ await req(userLogin.token,'me/username',{username:'新的中文登录名',id:second.id,display_name:'不得覆盖'},'PATCH');
+ eq((await req(userLogin.token,'me')).username,'新的中文登录名');
+ eq((await req(admin,'people')).find(x=>x.id===second.id).username,second.username);
+ const afterRename=await req(admin,'directory/'+firstPerson.id);
+ eq(afterRename.id,firstPersonDetail.id);eq(afterRename.display_name,'同名测试');eq(afterRename.appointments,firstPersonDetail.appointments);
+ eq((await req(admin,'tasks/'+assigned.id)).workspace.assignee_ids,[firstPerson.id]);
+ await req('','auth/login',{username:firstPerson.username,password:'12345'},'POST',401);
+ eq((await req('','auth/login',{username:'新的中文登录名',password:'12345'})).actor.id,firstPerson.id);
+ const race=await Promise.all(['甲','乙'].map(display_name=>fetch(base+'/people',{method:'POST',headers:{Authorization:'Bearer '+admin,'Content-Type':'application/json'},body:JSON.stringify({display_name,username:'并发用户名',role:'staff'})})));
+ eq(race.map(x=>x.status).sort(),[201,409]);
+ const edited=await req(admin,'people/'+second.id,{display_name:'同名测试',org_unit:'宣传部',identity:'部长'},'PATCH');
+ await req(admin,'directory/'+second.id+'/profile-tags',{expected_version:edited.person_version,tags:['志愿者']},'PATCH');
+ const editedDetail=await req(admin,'directory/'+second.id);
+ eq(editedDetail.org_unit,'宣传部');eq(editedDetail.tags.map(t=>t.name),['志愿者']);
+ eq((await req(admin,'directory/'+firstPerson.id)).org_unit,'培训部');
+ await req(admin,'people/'+firstPerson.id,undefined,'DELETE');
+ eq((await list({search:'同名测试'})).map(x=>x.id),[second.id]);
+ await req(userLogin.token,'me',undefined,'GET',401);
+ await req(admin,'directory/'+firstPerson.id,undefined,'GET',404);
+ const deputy=await req(admin,'people',{display_name:'新身份测试',identity:'副部长',role:'admin',org_unit:'培训部',tags:[]});
+ eq(deputy.identity,'副部长');eq(deputy.role,'manager');
+ const vol=await req(admin,'people',{display_name:'纯志愿者测试',tags:['志愿者']});
+ eq(vol.identity,'观察员');eq(vol.role,'guest');
+ eq((await list({hide_volunteer_only:'true'})).some(p=>p.id===vol.id),false);
+ eq((await list({tag:'志愿者'})).some(p=>p.id===vol.id),true);
+ const volDetail=await req(admin,'directory/'+vol.id);
+ await req(admin,'directory/'+vol.id+'/profile-tags',{expected_version:volDetail.version,tags:['部长']},'PATCH',400);
+ await req(admin,'directory/'+vol.id+'/profile-tags',{expected_version:volDetail.version,tags:[]},'PATCH');
+ eq((await req(admin,'directory/'+vol.id)).tags,[]);
+ const orphan=await req(admin,'people/profiles',{display_name:'纯志愿者测试',tags:['志愿者']});
+ await req(member,'people/profiles/'+orphan.id,undefined,'DELETE',403);
+ await req(admin,'people/profiles/'+orphan.id,undefined,'DELETE');
+ await req(admin,'people/profiles/'+orphan.id,undefined,'GET',404);
+ eq((await req(admin,'directory/'+vol.id)).display_name,'纯志愿者测试');
+ console.log(`Directory E2E: ${count} assertions passed (isolated database)`);
+}catch(e){console.error(logs.slice(-4000));throw e;}finally{server.kill();}
