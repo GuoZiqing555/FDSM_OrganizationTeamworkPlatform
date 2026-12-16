@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="256" viewBox="0 0 980 256" role="img" aria-labelledby="title desc">
+  <title id="title">摄影社关闭在线文档后，网页和接口分别发生什么变化</title>
+  <desc id="desc">后端合并功能目录的默认值和摄影社的配置，得到 documents 为 false。网页端读取组织快照，隐藏侧栏入口和活动页的在线 Excel 按钮。后端独立检查开关，拒绝相关接口请求。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#65809b"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; text-anchor: middle; fill: #173450 }
+      .label { font-size: 19px; font-weight: 700 }
+      .web { fill: #215b8c }
+      .api { fill: #116457 }
+      .code { font-family: Consolas, "Liberation Mono", monospace; font-size: 18px }
+      .line { fill: none; stroke: #65809b; stroke-width: 2; marker-end: url(#arrow) }
+      .node { fill: #fff; stroke: #c7d6e4 }
+    </style>
+  </defs>
+  <rect width="980" height="256" rx="16" fill="#f5f8fb"/>
+  <g>
+    <rect x="24" y="24" width="242" height="90" rx="10" class="node"/>
+    <text x="145" y="60" class="label">功能目录</text>
+    <text x="145" y="90">在线文档的默认值</text>
+    <rect x="24" y="142" width="242" height="90" rx="10" class="node"/>
+    <text x="145" y="178" class="label">总后台的组织设置</text>
+    <text x="145" y="208">摄影社关闭「在线文档」</text>
+    <path d="M266 69H302V128H338" class="line"/>
+    <path d="M266 187H302V128" fill="none" stroke="#65809b" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="342" y="77" width="228" height="102" rx="10" class="node"/>
+    <text x="456" y="119" class="label">摄影社的功能开关</text>
+    <text x="456" y="151" class="code">documents = false</text>
+    <path d="M570 128H608V69H641" class="line"/>
+    <path d="M608 128V187H641" class="line"/>
+  </g>
+  <g>
+    <rect x="645" y="24" width="311" height="90" rx="10" fill="#e8f2ff" stroke="#a5c8ed"/>
+    <text x="800" y="60" class="label web">网页端读取组织快照</text>
+    <text x="800" y="90">隐藏侧栏入口和在线 Excel 按钮</text>
+    <rect x="645" y="142" width="311" height="90" rx="10" fill="#e3f5f1" stroke="#9acec3"/>
+    <text x="800" y="178" class="label api">后端检查每次接口请求</text>
+    <text x="800" y="208">文档和活动表格接口返回 403</text>
+  </g>
+</svg>

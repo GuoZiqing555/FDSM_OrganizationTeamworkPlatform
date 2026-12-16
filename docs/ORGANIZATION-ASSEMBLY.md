@@ -1,33 +1,38 @@
 # 组织功能装配
 
-组织能力随系统一起编译和发布。[功能目录](../packages/organization-assembly/catalog.json)集中声明功能开关、路由、侧栏、管理分区、资料库、任务组件与页面操作顺序。业务代码、权限判断与数据库事务由相应模块负责。
+总后台、网页端和各组织的后端共用 [`packages/organization-assembly`](../packages/organization-assembly)。它随系统一起编译发布，无需单独部署。切换已有功能只需修改组织配置。新增功能时，开发者要实现业务逻辑，在目录中登记相应的页面、组件和接口，再编译发布。
 
-```mermaid
-flowchart LR
-  Catalog["功能目录"] --> Rules["功能开关"]
-  Config["组织配置"] --> Rules
-  Rules --> API["服务端路由与业务检查"]
-  Rules --> Snapshot["组织快照"]
-  Profile["品牌和外观"] --> Snapshot
-  Account["成员与权限"] --> Snapshot
-  Catalog --> Site["页面与操作区"]
-  Snapshot --> Site
-  Site --> API
-```
+## 一个开关怎样影响页面和接口
+
+以「在线文档」为例。侧栏里的「在线文档」和活动页上的「用在线 Excel 打开」都受 `documents` 控制。
+
+![以摄影社关闭在线文档为例，组织配置和目录默认值共同决定开关，网页端和后端分别使用这个开关](images/feature-assembly.svg)
+
+| 环节 | 代码如何处理「在线文档」 |
+| --- | --- |
+| 登记功能 | [功能目录](../packages/organization-assembly/catalog.json)中的 `features.documents` 列出页面路径、API 匹配规则和任务组件 `document`。侧栏项 `core.documents` 通过 `feature` 字段引用同一个开关。 |
+| 读取开关 | [后端](../apps/api/src/feature-settings.ts)调用 [`resolveFeatures`](../packages/organization-assembly/catalog.cjs)，优先使用组织已保存的值，缺少的项沿用目录默认值。网页端通过 `GET /api/organization/runtime` 取得包含这些开关的组织快照。 |
+| 组装页面 | [侧栏](../apps/web/src/lib/navigation-assembly.ts)按开关筛选入口。[活动页](../apps/web/src/components/event-workspace.tsx)检查 `flags.documents` 和共享状态，决定是否显示表格按钮。[Region](../apps/web/src/components/region.tsx)按目录中 `event.actions` 的顺序排列按钮，其中 `sheet` 代表「用在线 Excel 打开」。 |
+| 处理请求 | 在本组织的活动页点击按钮会请求 `POST /api/events/:id/online-sheet`。[路由守卫](../apps/api/src/main.ts)根据路径找到 `documents`，关闭时返回 403。开启时，[表格生成逻辑](../apps/api/src/sheet-bindings.ts)只纳入当前成员有权查看的任务。 |
+
+因此，调整这个按钮的位置只需改目录中 `sheet` 的顺序。要改变表格里能看到哪些任务，则要检查后端的任务权限规则。
+
+## 组织配置从哪里来
+
+- **总后台托管的组织**由[总后台](../scripts/deployment.mjs)保存配置。新建时按 `newOrganization` 初始化，默认使用二级工作台和简洁卡片，只开启项目模板、网页动效与图片库。修改新组织的初始选项不会覆盖已有组织保存的设置。
+- **独立运行**时，[后端](../apps/api/src/feature-settings.ts)从功能目录生成默认开关，并将 `ai` 设为开启。工作台使用三级模式，卡片默认为完整模式，可用 `TASK_CARD_MODE=simple` 切换。
+
+组织快照还包含品牌、外观、当前成员和权限。未登录时成员为 `null`。快照支持 ETag，浏览器按组织和会话分别缓存，切换账号、重新聚焦或配置变化时刷新。公告正文等内容由业务接口按需读取。
 
 ## 从哪里读代码
 
 | 需求 | 位置 |
 | --- | --- |
-| 新组织默认值、锁定开关和配置解析 | [catalog.cjs](../packages/organization-assembly/catalog.cjs) 和 [部署后台](../scripts/deployment.mjs) |
+| 新组织默认值和配置解析 | [catalog.cjs](../packages/organization-assembly/catalog.cjs) 和 [总后台](../scripts/deployment.mjs) |
 | 服务端访问控制 | [路由守卫](../apps/api/src/main.ts)、[功能判断](../apps/api/src/feature-settings.ts)、[组织权限](../apps/api/src/organization-permissions.ts) |
 | 前端装配 | [页面与操作区](../apps/web/src/lib/assembly.ts)、[侧栏与管理入口](../apps/web/src/lib/navigation-assembly.ts)、[管理分区](../apps/web/src/lib/admin-sections.ts)、[外观](../apps/web/src/lib/appearance-assembly.ts)、[任务卡片](../apps/web/src/lib/task-assembly.ts) |
 | 组织状态 | [快照生成](../apps/api/src/organization-runtime.ts) 与 [浏览器缓存](../apps/web/src/lib/organization-runtime.tsx) |
 | 公告及外观 | [原生接口](../apps/api/src/organization-profile.ts)、[公告页](../apps/web/src/app/announcement/page.tsx)、[共用外观编辑器](../apps/web/src/components/appearance-editor.tsx) |
-
-独立运行时读取数据库中的设置，托管组织以部署配置为准。目录中锁定的开关始终采用规定值。新建组织使用二级工作台和简洁卡片，只开启项目模板、网页动效与图片库。已有组织保留原配置。
-
-站点从 `GET /api/organization/runtime` 读取功能、品牌、外观、当前成员及权限。未登录时成员为 `null`。快照支持 ETag。浏览器按组织与会话隔离缓存，切换账号、重新聚焦及配置变化时刷新。成员内容由业务接口按需读取，公告正文不会出现在登录页的快照中。
 
 ## 接入一项功能
 

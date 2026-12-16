@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="372" viewBox="0 0 980 372" role="img" aria-labelledby="title desc">
+  <title id="title">单组织与多组织的请求路径</title>
+  <desc id="desc">独立运行时，网页服务把接口请求转发给后端。多组织部署时，网关将页面请求转给共享网页服务，将接口请求转给各组织独立的后端。每个组织分别保存数据库和文件。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#65809b"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; text-anchor: middle; fill: #173450 }
+      .mode { font-size: 20px; font-weight: 700; fill: #215b8c }
+      .sub { font-size: 15px; fill: #47647f }
+      .line { fill: none; stroke: #65809b; stroke-width: 2; marker-end: url(#arrow) }
+      .node { fill: #fff; stroke: #c7d6e4 }
+      .web { fill: #e8f2ff; stroke: #a5c8ed }
+      .service { fill: #e3f5f1; stroke: #9acec3 }
+    </style>
+  </defs>
+  <rect width="980" height="372" rx="16" fill="#f5f8fb"/>
+  <path d="M24 118H956" stroke="#d2dfeb"/>
+  <g>
+    <text x="76" y="66" class="mode">单组织</text>
+    <rect x="142" y="26" width="138" height="66" rx="10" class="node"/>
+    <text x="211" y="65">浏览器</text>
+    <path d="M280 59H321" class="line"/>
+    <rect x="325" y="26" width="180" height="66" rx="10" class="web"/>
+    <text x="415" y="53">网页服务</text>
+    <text x="415" y="77" class="sub">Next.js · 3000</text>
+    <path d="M505 59H559" class="line"/>
+    <rect x="563" y="26" width="164" height="66" rx="10" class="service"/>
+    <text x="645" y="53">后端 API</text>
+    <text x="645" y="77" class="sub">NestJS · 3001</text>
+    <path d="M727 59H768" class="line"/>
+    <rect x="772" y="26" width="182" height="66" rx="10" class="node"/>
+    <text x="863" y="65">数据库与文件</text>
+  </g>
+  <g>
+    <text x="76" y="253" class="mode">多组织</text>
+    <rect x="142" y="213" width="138" height="66" rx="10" class="node"/>
+    <text x="211" y="252">浏览器</text>
+    <path d="M280 246H321" class="line"/>
+    <rect x="325" y="213" width="180" height="66" rx="10" class="node"/>
+    <text x="415" y="240">组织网关</text>
+    <text x="415" y="264" class="sub">按访问地址分发</text>
+    <path d="M505 246H533V169H559" class="line"/>
+    <path d="M505 246H559" class="line"/>
+    <path d="M505 246H533V323H559" class="line"/>
+    <rect x="563" y="141" width="391" height="56" rx="10" class="web"/>
+    <text x="758" y="175">所有组织共用一个网页服务</text>
+    <rect x="563" y="218" width="164" height="56" rx="10" class="service"/>
+    <text x="645" y="252">组织 A 的 API</text>
+    <path d="M727 246H768" class="line"/>
+    <rect x="772" y="218" width="182" height="56" rx="10" class="node"/>
+    <text x="863" y="252">A 的数据库与文件</text>
+    <rect x="563" y="295" width="164" height="56" rx="10" class="service"/>
+    <text x="645" y="329">组织 B 的 API</text>
+    <path d="M727 323H768" class="line"/>
+    <rect x="772" y="295" width="182" height="56" rx="10" class="node"/>
+    <text x="863" y="329">B 的数据库与文件</text>
+  </g>
+</svg>
